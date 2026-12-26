@@ -1,8 +1,8 @@
 # Partie A — VLAN et routage inter-VLAN (Packet Tracer)
 
-**Navigation :** [Accueil](../README.md) · Partie A · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests et supervision](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Feuille de route](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · Partie A · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
-> **En bref** : trois VLAN sur un switch Cisco 2960-24TT, un routage inter-VLAN assuré par un routeur 2901 (router-on-a-stick), un serveur DHCP par VLAN, et une ACL qui isole le VLAN Invités du VLAN Admin.
+> **En bref** : trois VLAN sur un switch Cisco 2960-24TT, un routage inter-VLAN assuré par un routeur 2901 (router-on-a-stick), un serveur DHCP par VLAN, et une ACL qui isole le VLAN Invités du VLAN Admin. Une seconde maquette ajoute la sécurité des ports, un deuxième routeur avec OSPF, et l'IPv6.
 
 ## Topologie
 
@@ -56,6 +56,64 @@ Les adresses de chaque VLAN sont dans la page [Adressage](plan-adressage.md).
 ![PC0 : ping vers le VLAN 20 réussi, SSH vers le routeur accepté](img/00-pt-pc0-ping-ssh.jpg)
 
 ![PC1 (VLAN 20) : SSH refusé](img/23-pt-pc1-ssh-refuse.jpg)
+
+## Seconde maquette : sécurité des ports, OSPF et IPv6
+
+Cette maquette reprend les mêmes VLAN avec un routeur plus récent (IOS XE 16.6) et un deuxième site. Elle se concentre sur trois sujets ; l'ACL et l'accès SSH restreint restent dans la première.
+
+![Topologie : trois VLAN sur le switch, deux routeurs reliés et un quatrième PC](img/50-pt-topologie-deux-routeurs.png)
+
+| Machine | Réseau | IPv4 | IPv6 |
+|---|---|---|---|
+| PC0 | VLAN 10 ADMIN | 192.168.10.21 | 2001:db8:0:10::21 |
+| PC1 | VLAN 20 RH | 192.168.20.21 | 2001:db8:0:20::21 |
+| PC2 | VLAN 30 INVITES | 192.168.30.21 | — |
+| PC3 | Derrière le routeur R2 | 192.168.40.21 | — |
+| Liaison R-CNNA / R2 | 10.0.0.0/30 | .1 et .2 | — |
+
+### Bloquer un appareil non autorisé
+
+**Le risque** : quelqu'un débranche un PC et connecte son propre appareil à la prise.
+**La protection** : le port n'accepte que l'adresse MAC apprise en premier (`switchport port-security mac-address sticky`). Un autre appareil coupe le port.
+
+En temps normal, le port est `Secure-up` :
+
+![Port sécurisé en état normal](img/48-pt-port-securise-normal.png)
+
+**La preuve**, avec une simulation : PC2 est remplacé par un appareil inconnu. Le port Fa0/3 se coupe et passe au rouge.
+
+![Un appareil non autorisé est branché : le port se coupe](img/49-pt-appareil-non-autorise-coupe.png)
+
+```
+Port Status                : Secure-shutdown
+Security Violation Count   : 1
+```
+
+Une fois PC2 rebranché et le port relancé (`shutdown` puis `no shutdown`), il revient en `Secure-up` avec 0 violation.
+
+### Échanger les routes avec OSPF
+
+R-CNNA et R2 échangent leurs réseaux avec OSPF, dans une seule zone (zone 0). Les interfaces côté PC sont passives : elles sont annoncées, mais n'envoient pas de messages OSPF vers les postes.
+
+**La preuve** : le voisin est à l'état `FULL`, et le réseau 192.168.40.0/24 est appris tout seul (code `O`).
+
+![Voisin OSPF et table de routage](img/51-pt-ospf-voisin-et-routes.png)
+
+PC0 joint alors PC3, derrière l'autre routeur. Le TTL de 126 (128 moins 2) confirme le passage par deux routeurs. Le premier ping est perdu : c'est le temps de la résolution ARP.
+
+![Ping de PC0 vers PC3 à travers les deux routeurs](img/52-pt-ospf-ping-pc3.png)
+
+### Ajouter l'IPv6
+
+Les VLAN 10 et 20 fonctionnent en double pile : chaque PC a une adresse IPv4 et une adresse IPv6, avec `fe80::1` comme passerelle.
+
+![Configuration IPv4 et IPv6 de PC1](img/53-pt-ipv6-configuration-pc1.png)
+
+**La preuve** : PC0 joint PC1 en IPv6, sans perte.
+
+![Ping IPv6 de PC0 vers PC1](img/54-pt-ipv6-ping.png)
+
+Configurations complètes, sans mot de passe : [`configs/maquette-ospf-ipv6/`](../configs/maquette-ospf-ipv6/).
 
 ## Pour aller plus loin
 
