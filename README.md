@@ -1,83 +1,83 @@
-# Homelab réseau — VLAN, pfSense, Zabbix & Active Directory
+# Homelab réseau et sécurité
 
-Projet personnel mené en parallèle de ma formation Cisco NetAcad (parcours CCNA) : plutôt que de me limiter à la théorie et aux quiz, j'ai construit un petit réseau avec ses VLAN, son pare-feu, sa supervision et un domaine Active Directory, en documentant chaque étape, y compris les erreurs.
+Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Active Directory, serveur exposé dans une zone isolée, accès distant par VPN, supervision et alertes de sécurité. Projet personnel mené en parallèle de ma formation Cisco NetAcad (parcours CCNA). Chaque étape est documentée, **y compris les erreurs**.
 
-**Navigation :** Accueil · [Partie A — VLAN](docs/partie-a-vlan.md) · [Partie B — pfSense et Zabbix](docs/partie-b-pfsense-zabbix.md) · [Partie C — Windows Server](docs/partie-c-windows-server.md) · [Adressage](docs/plan-adressage.md) · [Règles pfSense](docs/regles-pfsense.md) · [Tests et supervision](docs/tests-et-supervision.md) · [Problèmes résolus](docs/problemes-resolus.md) · [Feuille de route](docs/feuille-de-route.md)
+**Navigation :** Accueil · [Partie A](docs/partie-a-vlan.md) · [Partie B](docs/partie-b-pfsense-zabbix.md) · [Partie C](docs/partie-c-windows-server.md) · [Partie D](docs/partie-d-securite-exploitation.md) · [Détection et incidents](docs/detection-et-incidents.md) · [Adressage](docs/plan-adressage.md) · [Règles pfSense](docs/regles-pfsense.md) · [Tests](docs/tests-et-supervision.md) · [Problèmes résolus](docs/problemes-resolus.md) · [Étapes](docs/feuille-de-route.md)
+
+![Architecture du lab : LAN, DMZ et accès distant autour de pfSense](docs/img/schema-homelab-securite.png)
 
 ## Par où commencer ?
 
 | Je veux… | Aller à |
 |---|---|
 | Comprendre le projet en deux minutes | Cette page |
-| Voir les VLAN et le routage inter-VLAN | [Partie A](docs/partie-a-vlan.md) |
+| Voir la sécurité : DMZ, VPN, double authentification, sauvegardes, Ansible | [Partie D](docs/partie-d-securite-exploitation.md) |
+| Voir les alertes et les incidents traités | [Détection et incidents](docs/detection-et-incidents.md) |
+| Voir les VLAN, OSPF et l'IPv6 | [Partie A](docs/partie-a-vlan.md) |
 | Voir le pare-feu et la supervision | [Partie B](docs/partie-b-pfsense-zabbix.md) |
-| Voir Active Directory, le DHCP Windows et les GPO | [Partie C](docs/partie-c-windows-server.md) |
-| Retrouver les adresses IP | [Adressage](docs/plan-adressage.md) |
+| Voir Active Directory et les stratégies de groupe | [Partie C](docs/partie-c-windows-server.md) |
 | Voir comment j'ai résolu des problèmes | [Problèmes résolus](docs/problemes-resolus.md) |
-| Savoir ce qui vient ensuite | [Feuille de route](docs/feuille-de-route.md) |
 
-## Le projet en un coup d'œil
+## L'essentiel : un risque, une protection, une preuve
 
-![Schéma d'ensemble du lab dans sa version finale](docs/img/schema-homelab-final.png)
+| Le risque | La protection | La preuve |
+|---|---|---|
+| Un serveur web piraté ouvre la porte du réseau interne | DMZ isolée par pfSense | [Contrôleur de domaine injoignable depuis la DMZ, tentatives au journal](docs/partie-d-securite-exploitation.md#1-dmz--isoler-le-serveur-exposé) |
+| Une console d'administration ouverte sur Internet | VPN avec certificats, limité à un seul service | [Zabbix inaccessible sans VPN, ouvert avec](docs/partie-d-securite-exploitation.md#2-vpn--accéder-au-lab-à-distance) |
+| Un mot de passe ou une clé volés | Code à usage unique en plus | [Mauvais code refusé, bon code accepté](docs/partie-d-securite-exploitation.md#3-double-authentification) |
+| Des échanges lus sur le réseau | Supervision en SNMPv3 | [Contenu chiffré dans la capture](docs/partie-d-securite-exploitation.md#4-supervision-chiffrée-snmpv3) |
+| Un appareil inconnu branché au réseau | Sécurité des ports du switch | [Le port se coupe tout seul](docs/partie-a-vlan.md#bloquer-un-appareil-non-autorisé) |
+| Une attaque qui passe inaperçue | Alertes reliées à MITRE ATT&CK | [Scan détecté en 1 min 17 s, compte verrouillé en 42 s](docs/detection-et-incidents.md#matrice-de-détection) |
+| Une panne ou une perte de fichiers | Sauvegardes chaque nuit | [Fichier supprimé puis restauré](docs/partie-d-securite-exploitation.md#6-sauvegardes-et-restauration) |
+| Un réglage modifié sans que personne ne le voie | Configuration décrite avec Ansible | [Dérive corrigée, second passage sans changement](docs/partie-d-securite-exploitation.md#9-ansible--la-configuration-décrite-comme-du-code) |
 
-Le lab comporte trois volets. La **partie A** (Packet Tracer) simule les VLAN et le routage inter-VLAN. Dans VirtualBox, la **partie B** (pfSense et Zabbix) et la **partie C** (contrôleur de domaine Windows Server et poste client Windows 11) partagent le même réseau : DC01 y fournit l'annuaire, le DNS et le DHCP. La partie A n'est pas encore reliée au reste ; c'est un objectif de la [feuille de route](docs/feuille-de-route.md).
+## Les machines
 
-## Où en est le projet
+| Machine | Système | Rôle |
+|---|---|---|
+| pfSense | pfSense CE 2.9.2 | Pare-feu, routage entre les zones, serveur VPN |
+| DC01 | Windows Server 2022 | Active Directory, DNS, DHCP, stratégies de groupe |
+| CLIENT01 | Windows 11 | Poste membre du domaine |
+| Zabbix | Rocky Linux 8, Zabbix 7.0 | Supervision, journaux et alertes |
+| SRV-DMZ01 | Debian 13 | Site web Nginx, dans la DMZ |
+| ADMIN01 | Debian 13 | Poste d'administration, Ansible |
 
-| Élément | État |
+Toutes tournent dans VirtualBox. Les VLAN, OSPF, l'IPv6 et la sécurité des ports sont réalisés à part, dans Cisco Packet Tracer.
+
+## Ce qui est réalisé
+
+- **Réseau** : VLAN, routage inter-VLAN, trunk 802.1Q, DHCP, ACL, sécurité des ports, OSPF, IPv6
+- **Pare-feu** : règles LAN, DMZ et VPN, ordonnées, testées et journalisées
+- **Systèmes** : domaine Active Directory, 3 stratégies de groupe testées, comptes créés par script, serveurs Debian
+- **Exploitation** : supervision, sauvegardes restaurées, mises à jour, rapport quotidien, Ansible
+- **Sécurité** : DMZ, VPN, double authentification, SNMPv3, durcissement SSH, Sysmon, alertes, fiches d'incident
+
+Les limites du lab sont écrites en bas des pages concernées.
+
+## Contenu du dépôt
+
+| Dossier | Contenu |
 |---|---|
-| VLAN, routage inter-VLAN, DHCP et ACL (Packet Tracer) | Réalisé et testé |
-| Installation et sécurisation de pfSense | Réalisé |
-| Supervision de pfSense par Zabbix via SNMP | Réalisé |
-| Durcissement du switch et du routeur (SSH restreint au VLAN 10, ports inutilisés coupés) | Réalisé et testé |
-| [Règles de filtrage pfSense](docs/regles-pfsense.md) (Telnet/SMTP bloqués, ping encadré, journalisation) | Réalisé et testé |
-| SNMP durci (chaîne personnalisée, écoute limitée au LAN) | Réalisé |
-| [Tests](docs/tests-et-supervision.md), tableau de bord et alerte Zabbix (PROBLEM puis RESOLVED) | Réalisé |
-| [Plan d'adressage](docs/plan-adressage.md) | Réalisé (réservation DHCP de Zabbix faite sur DC01) |
-| Configurations exportées sans secret ([`configs/`](configs/)) | Réalisé |
-| [Contrôleur de domaine DC01](docs/partie-c-windows-server.md) : AD DS, DNS, domaine `lab.internal` | Réalisé |
-| DHCP basculé de pfSense vers DC01, réservation de Zabbix | Réalisé et vérifié |
-| OU, groupes, utilisateurs et partage `\\DC01\RH` (moindre privilège) | Réalisé |
-| 3 GPO (mot de passe, lecteur R:, Panneau de configuration bloqué) | Réalisé et testé sur un client Windows 11 joint au domaine |
-| Commandes PowerShell de la partie C ([`scripts/windows-server/`](scripts/windows-server/)) | Réalisé |
-| Test du verrouillage de compte après 5 échecs | Configuré, non testé |
-| Supervision de DC01 et du client dans Zabbix | À faire |
-| Ping de Zabbix vers Internet | Sans réponse avant la règle de blocage ICMP, cause non confirmée ; désormais bloqué volontairement (voir [Problèmes](docs/problemes-resolus.md)) |
-| Alerte sur la charge CPU | À faire |
-| Résolution DNS depuis le LAN | Noms internes testés (`dc01.lab.internal` depuis le client) ; noms Internet via le redirecteur à tester |
-| Liaison entre la partie A (Packet Tracer) et le réseau VirtualBox | À faire |
+| [`docs/`](docs/) | Les pages du projet et les captures |
+| [`configs/`](configs/) | Configurations des switchs et des routeurs, sans mot de passe |
+| [`scripts/`](scripts/) | Scripts PowerShell ([mode d'emploi](scripts/windows-server/README.md)) et script de sauvegarde Linux |
+| [`ansible/`](ansible/) | Playbook, inventaire et [mode d'emploi](ansible/README.md) |
+| [`rapport/`](rapport/) | [Rapport PDF des parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) |
 
-## Rapport complet
+## Confidentialité
 
-Le rapport détaillé, avec le contexte, les configurations complètes, les tests de validation et le déroulé du dépannage, est disponible ici : [rapport/rapport-homelab-final.pdf](rapport/rapport-homelab-final.pdf) (42 pages : architecture, configurations, Windows Server et Active Directory, tests, 13 problèmes rencontrés, annexe des commandes).
+Ce dépôt est public. Avant publication :
 
-Version précédente, sans la partie Windows Server : [rapport/rapport-homelab-v1.pdf](rapport/rapport-homelab-v1.pdf).
+- les mots de passe, clés, codes et jetons de session sont retirés ou masqués ;
+- l'adresse Internet du lab n'apparaît nulle part ;
+- les adresses en 192.168.x.x et 10.x.x.x sont privées : elles ne mènent à rien depuis l'extérieur ;
+- les comptes du domaine et les noms du fichier d'exemple sont fictifs ;
+- tous les tests de sécurité ont été faits sur mes propres machines, dans le lab.
 
-<details>
-<summary>Contexte et objectifs</summary>
+## Auteur
 
-Je suis étudiant en cycle ingénieur et je suis le parcours CCNA de Cisco NetAcad, avec l'objectif de passer l'examen CCNA, puis CompTIA Security+. Ce homelab est pensé pour grandir avec ma formation, et pour me donner un vrai projet concret à présenter en entretien plutôt qu'une simple liste de certifications.
+**Youcef Fettal** — élève en école d'ingénieur à l'ESIEA.
 
-Ce que je voulais accomplir :
+## Droits
 
-- Mettre en pratique la segmentation réseau avec des VLAN
-- Configurer un routage inter-VLAN (router-on-a-stick) sur un routeur Cisco
-- Ajouter un pare-feu réel pour sécuriser le réseau (pfSense)
-- Mettre en place une supervision pour surveiller l'infrastructure (Zabbix)
-- Centraliser les comptes, le DNS et le DHCP avec Active Directory, et appliquer des stratégies de groupe vérifiées sur un vrai poste client
-- Garder une trace précise de chaque étape, y compris des erreurs rencontrées en cours de route
-
-</details>
-
-<details>
-<summary>Outils utilisés</summary>
-
-- Cisco Packet Tracer, pour la partie VLAN, routage inter-VLAN, DHCP et ACL
-- VirtualBox, comme hyperviseur pour pfSense, Zabbix, Windows Server et le client Windows
-- pfSense CE 2.9.0, en tant que pare-feu et routeur de bordure
-- Zabbix 7.0 LTS, pour la supervision réseau via SNMP
-- Windows Server 2022 (évaluation) : Active Directory, DNS, DHCP, stratégies de groupe, administré en PowerShell
-- Windows 11 Entreprise (évaluation), comme poste client joint au domaine
-- GNS3, installé et fonctionnel, prévu pour une prochaine extension du lab
-
-</details>
+© 2026 Youcef Fettal — tous droits réservés. Le contenu est publié pour consultation, dans le cadre de mon portfolio. Toute copie ou réutilisation, même partielle, demande mon accord écrit.
