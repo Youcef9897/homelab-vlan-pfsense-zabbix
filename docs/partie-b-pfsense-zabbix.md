@@ -31,10 +31,6 @@ Le détail des interfaces et des adresses est dans la page [Adressage](plan-adre
 
 ## Captures d'écran
 
-**Interface pfSense — tableau de bord** — vue d'ensemble du pare-feu une fois installé et configuré (interfaces WAN/LAN, état du système) :
-
-<img width="1370" height="1614" alt="Tableau de bord pfSense avec les interfaces WAN et LAN et l'état du système" src="https://github.com/user-attachments/assets/3ca5becd-1257-41ed-a440-bcb91925c085" />
-
 **Règles de pare-feu** — les règles finales du LAN (Telnet/SMTP bloqués, ping encadré) sont détaillées, avec leurs tests, dans [Règles pfSense](regles-pfsense.md).
 
 **Supervision Zabbix — état de l'hôte pfSense** — pfSense apparaît disponible en SNMP (statut vert), confirmant que la supervision fonctionne :
