@@ -1,0 +1,36 @@
+# Sauvegardes : contiennent des comptes, des clés ou des configurations complètes
+*.xml
+*.tar.gz
+*.sql
+*.sql.gz
+*.bak
+
+# Clés, certificats et profils VPN
+*.key
+*.pem
+*.p12
+*.pfx
+*.ovpn
+id_*
+.ssh/
+.google_authenticator
+
+# Secrets et exports
+.env
+*.vault
+secrets*
+
+# Captures réseau brutes
+*.pcap
+*.pcapng
+
+# Machines virtuelles
+*.vdi
+*.vbox
+*.sav
+*.ova
+
+# Fichiers du système
+.DS_Store
+Thumbs.db
+desktop.ini
