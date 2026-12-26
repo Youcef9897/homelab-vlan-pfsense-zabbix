@@ -8,8 +8,10 @@ Add-DhcpServerv4Scope -Name "LAB-LAN" -StartRange 192.168.56.100 -EndRange 192.1
     -SubnetMask 255.255.255.0 -LeaseDuration 02:00:00 -State InActive
 Set-DhcpServerv4OptionValue -ScopeId 192.168.56.0 -Router 192.168.56.254 -DnsServer 192.168.56.10 -DnsDomain lab.internal
 
-# Réservation de l'adresse de Zabbix (adresse MAC de sa carte virtuelle)
-Add-DhcpServerv4Reservation -ScopeId 192.168.56.0 -IPAddress 192.168.56.104 -ClientId "08-00-27-bb-8b-a1" `
+# Réservation de l'adresse de Zabbix. Remplacer les xx par l'adresse MAC de sa carte virtuelle
+# (VirtualBox : Configuration > Réseau > Avancé).
+$macZabbix = "08-00-27-xx-xx-xx"
+Add-DhcpServerv4Reservation -ScopeId 192.168.56.0 -IPAddress 192.168.56.104 -ClientId $macZabbix `
     -Name "zabbix" -Description "Zabbix appliance"
 
 # >>> Désactiver ici le serveur DHCP de pfSense : Services > DHCP Server > LAN (case « Enable » décochée) <<<
