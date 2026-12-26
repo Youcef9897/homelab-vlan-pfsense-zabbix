@@ -1,0 +1,18 @@
+# Inventaire : machines Linux du homelab, pilotées depuis ADMIN01 (192.168.56.20).
+# Aucun mot de passe ni clé ici : connexion par la clé ~/.ssh/ansible, sudo demandé au lancement (-K).
+all:
+  children:
+    dmz:
+      hosts:
+        srv-dmz01:
+          ansible_host: 192.168.60.10
+          ansible_user: admindmz          # clé + code TOTP (session ouverte à la main, voir ouvrir-session-dmz.sh)
+          ansible_become: true            # sudo, mot de passe demandé par -K
+    supervision:
+      hosts:
+        zabbix:
+          ansible_host: 192.168.56.104
+          ansible_user: root              # root par clé uniquement, jamais par mot de passe
+          ansible_python_interpreter: /usr/bin/python3.12   # le Python 3.6 de Rocky 8 est trop ancien pour cette version d'Ansible
+  vars:
+    fuseau: Europe/Paris

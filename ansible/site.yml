@@ -1,0 +1,134 @@
+---
+# État de base des machines Linux du homelab, décrit comme du code et appliqué depuis ADMIN01.
+#
+# Le playbook confirme des réglages déjà en place et les rétablit si quelqu'un les a modifiés.
+# Il est écrit pour passer deux fois de suite : la seconde fois, « changed=0 ».
+# Il ne modifie jamais la configuration SSH ni la double authentification : il les contrôle seulement.
+
+- name: Socle commun aux machines Linux du lab
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: La machine répond
+      ansible.builtin.ping:
+
+    - name: Fuseau horaire du lab
+      ansible.builtin.file:
+        src: "/usr/share/zoneinfo/{{ fuseau }}"
+        dest: /etc/localtime
+        state: link
+        force: true
+
+    - name: Lire la configuration SSH réellement appliquée (lecture seule)
+      ansible.builtin.command: sshd -T
+      register: sshd_effectif
+      changed_when: false
+      check_mode: false
+
+    - name: SSH — pas de connexion par mot de passe, pas de root par mot de passe
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in sshd_effectif.stdout"
+          - "'permitrootlogin yes' not in sshd_effectif.stdout"
+        fail_msg: "La configuration SSH s'est écartée du durcissement prévu : à corriger à la main."
+        success_msg: "SSH conforme au durcissement prévu."
+
+    - name: Lire l'état des services
+      ansible.builtin.service_facts:
+
+    - name: L'agent Zabbix tourne
+      ansible.builtin.assert:
+        that: >-
+          (ansible_facts.services['zabbix-agent.service'] | default({})).state | default('') == 'running'
+          or (ansible_facts.services['zabbix-agent2.service'] | default({})).state | default('') == 'running'
+        fail_msg: "Aucun agent Zabbix en fonctionnement sur {{ inventory_hostname }}."
+        success_msg: "Agent Zabbix en fonctionnement."
+
+- name: SRV-DMZ01 — serveur web Debian de la DMZ
+  hosts: dmz
+  gather_facts: false
+  tasks:
+    - name: Paquets attendus (pare-feu, serveur web, mises à jour automatiques)
+      ansible.builtin.apt:
+        name:
+          - nftables
+          - nginx
+          - unattended-upgrades
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Mises à jour de sécurité automatiques activées
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+
+    - name: Pare-feu et serveur web démarrés, et relancés au démarrage
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - nftables
+        - nginx
+
+    - name: La MFA est toujours exigée en SSH (clé + code)
+      ansible.builtin.assert:
+        that: "'authenticationmethods publickey,keyboard-interactive' in sshd_effectif.stdout"
+        fail_msg: "La MFA SSH n'est plus exigée : à corriger à la main."
+        success_msg: "MFA SSH toujours exigée (clé + code TOTP)."
+
+    - name: Le site répond en local
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: 200
+
+- name: Zabbix — appliance de supervision (Rocky 8)
+  hosts: supervision
+  gather_facts: false
+  tasks:
+    - name: Lire si dnf-automatic est installé (lecture seule)
+      ansible.builtin.command: rpm -q dnf-automatic
+      register: paquet_auto
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Mises à jour automatiques installées
+      ansible.builtin.assert:
+        that: paquet_auto.rc == 0
+        fail_msg: "dnf-automatic n'est pas installé : à installer à la main (dnf install dnf-automatic)."
+        success_msg: "dnf-automatic installé."
+
+    - name: Lire l'état des minuteurs de mise à jour (lecture seule)
+      ansible.builtin.command: systemctl is-enabled dnf-automatic.timer dnf-automatic-install.timer
+      register: minuteurs
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Un minuteur de mise à jour automatique est activé
+      ansible.builtin.assert:
+        that: "'enabled' in minuteurs.stdout_lines"
+        fail_msg: "Aucun minuteur dnf-automatic n'est activé : à réactiver."
+        success_msg: "Mises à jour automatiques planifiées."
+
+    - name: Services de supervision démarrés, et relancés au démarrage
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - zabbix-server
+        - chronyd
+
+    - name: L'interface web de Zabbix répond
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: [200, 302]
+        follow_redirects: none
