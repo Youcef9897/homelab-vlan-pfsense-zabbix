@@ -1,54 +1,44 @@
-# Feuille de route
+# Étapes du projet
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests et supervision](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · Feuille de route
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · Étapes
 
-Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision, puis sécurité**. Chaque étape a un livrable et un critère de fin, pour savoir quand passer à la suivante. Les cases cochées sont faites.
+Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision, puis sécurité**.
 
-## Étape 1 — Finaliser l'infrastructure réseau (en cours)
+## Étape 1 — Le réseau
 
-**Livrable** : une première version documentée de l'infrastructure.
+- [x] VLAN, routage inter-VLAN, DHCP et ACL ([partie A](partie-a-vlan.md))
+- [x] Sécurité des ports, OSPF entre deux routeurs et IPv6 ([seconde maquette](partie-a-vlan.md#seconde-maquette--sécurité-des-ports-ospf-et-ipv6))
+- [x] Pare-feu pfSense installé, règles écrites et testées ([partie B](partie-b-pfsense-zabbix.md))
+- [x] [Plan d'adressage](plan-adressage.md) et configurations exportées sans secret ([`configs/`](../configs/))
 
-- [x] VLAN, routage inter-VLAN, DHCP et ACL (partie A)
-- [x] pfSense installé et sécurisé
-- [x] Zabbix installé, pfSense supervisé via SNMP
-- [x] Réaliser un schéma réseau unique
-- [x] Compléter le [plan d'adressage](plan-adressage.md) (plages DHCP des trois VLAN et du LAN pfSense)
-- [x] Créer, tester et documenter les [règles pfSense](regles-pfsense.md)
-- [x] Réaliser les tests de connectivité côté pfSense, voir [Tests et supervision](tests-et-supervision.md) (ping Zabbix vers Internet à investiguer)
-- [x] Ajouter un tableau de bord et une alerte de disponibilité dans Zabbix (alerte CPU : amélioration ultérieure)
-- [x] Exporter les configurations (sans aucun secret) dans le dépôt, voir [`configs/`](../configs/)
-- [ ] Relier la [partie A](partie-a-vlan.md) et la [partie B](partie-b-pfsense-zabbix.md), par exemple en reproduisant les VLAN derrière pfSense dans GNS3
+## Étape 2 — Les systèmes
 
-**Étape terminée quand** : toutes les cases sont cochées et le rapport PDF est à jour.
+- [x] Windows Server 2022 : Active Directory, DNS, DHCP, stratégies de groupe ([partie C](partie-c-windows-server.md))
+- [x] Poste client Windows 11 joint au domaine
+- [x] Serveur Linux dans une DMZ
+- [x] Poste d'administration Linux dédié, avec Ansible
 
-## Étape 2 — Ajouter des systèmes (en cours)
+## Étape 3 — L'exploitation
 
-**Livrable** : un petit parc de machines qui communiquent correctement derrière pfSense.
+- [x] Supervision de toutes les machines dans Zabbix
+- [x] Sauvegardes planifiées et restaurations testées
+- [x] Mises à jour automatiques et contrôlées
+- [x] Scripts d'administration et rapport quotidien
+- [x] Configuration décrite comme du code
 
-- [x] Déployer un serveur Windows Server, voir la [partie C](partie-c-windows-server.md)
-- [x] Mettre en place Active Directory : domaine, comptes, groupes, permissions (partage RH et trois GPO)
-- [x] Déployer un client Windows et le joindre au domaine (Windows 11, GPO testées)
-- [x] Confier le DHCP du LAN au contrôleur de domaine, avec une réservation pour Zabbix
-- [ ] Déployer un serveur Linux et documenter son administration
-- [ ] Placer toutes les machines derrière pfSense
-- [ ] Ajouter ces machines à la supervision Zabbix
-- [ ] Documenter l'ensemble
+## Étape 4 — La sécurité
 
-**Étape terminée quand** : les machines communiquent entre elles, passent par pfSense et sont supervisées.
+- [x] DMZ isolée du réseau interne
+- [x] Accès distant par VPN avec certificats
+- [x] Double authentification sur la supervision et en SSH
+- [x] Supervision chiffrée en SNMPv3
+- [x] Alertes reliées au référentiel MITRE ATT&CK, avec temps de détection
+- [x] Exercices de panne et d'attaque simulée, une fiche pour chacun
 
-## Étape 3 — Ajouter une dimension cybersécurité
+Les étapes 3 et 4 sont détaillées dans la [partie D](partie-d-securite-exploitation.md) et dans [Détection et incidents](detection-et-incidents.md).
 
-**Livrable** : des scénarios de sécurité observés et documentés.
+## Ce que le lab ne couvre pas
 
-- [ ] Déployer un outil de collecte et d'analyse des événements de sécurité, comme Wazuh
-- [ ] Installer des agents sur les machines Windows et Linux
-- [ ] Réaliser des scénarios de test dans le lab (par exemple des tentatives de connexion échouées ou un scan de ports)
-- [ ] Observer les événements collectés
-- [ ] Documenter les résultats
-
-**Étape terminée quand** : plusieurs scénarios sont reproductibles et documentés avec leurs résultats.
-
-## Pistes optionnelles
-
-- [ ] Un système de détection d'intrusion (Suricata ou Snort) sur pfSense
-- [ ] Un accès distant sécurisé via VPN (OpenVPN)
+- Pas de SIEM ni de détection d'intrusion : les alertes viennent de Zabbix.
+- Pas de redondance : un seul pare-feu et un seul contrôleur de domaine.
+- Les VLAN de la partie A sont simulés dans Packet Tracer, sans liaison avec le réseau VirtualBox.

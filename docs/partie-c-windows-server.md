@@ -1,6 +1,6 @@
 # Partie C — Windows Server 2022 et Active Directory
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · Partie C · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests et supervision](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Feuille de route](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · Partie C · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 > **En bref** : un contrôleur de domaine Windows Server 2022 (DC01) ajouté au réseau de la partie B. Il fournit l'annuaire Active Directory, le DNS et le DHCP. Trois stratégies de groupe (GPO) ont été testées sur un poste client Windows 11 joint au domaine.
 
@@ -12,6 +12,8 @@ PC hôte ── Host-Only 192.168.56.0/24 ── pfSense (LAN : 192.168.56.254, 
                                      ├── Zabbix    192.168.56.104 (réservation DHCP sur DC01)
                                      └── CLIENT01  DHCP .100 à .150 (Windows 11, membre du domaine)
 ```
+
+![Schéma du lab à la fin de cette partie, avant l'ajout de la DMZ et du VPN](img/schema-homelab-final.png)
 
 | Élément | Choix |
 |---|---|
@@ -101,7 +103,7 @@ La VM Windows 11 a EFI, TPM 2.0 et Secure Boot activés avant le premier démarr
 | `rh01` : lecteur R: monté et écriture possible | OK |
 | `inv01` : Panneau de configuration | Bloqué (« Restrictions ») |
 | Mot de passe de 6 caractères | Refusé par le domaine |
-| Verrouillage après 5 échecs | Configuré, non testé |
+| Verrouillage après 5 échecs | OK : compte verrouillé, alerte reçue en 42 s ([détail](detection-et-incidents.md)) |
 
 ![rh01 : lecteur R: monté](img/44-test-rh01-lecteur-r.jpg)
 
@@ -121,11 +123,14 @@ Le client n'arrivait pas à joindre le domaine : le DNS répondait, mais le port
 
 ![Profil DomainAuthenticated après correction](img/42-pb-dc01-profil-domainauthenticated.jpg)
 
+## Suite donnée à cette partie
+
+La supervision de DC01 et CLIENT01, les sauvegardes, la corbeille Active Directory et la création de comptes par script sont dans la [partie D](partie-d-securite-exploitation.md).
+
 ## Limites
 
-- Après un redémarrage, le profil réseau de DC01 peut repasser en « Private ». Contournement : `Restart-NetAdapter -Name "Ethernet"`.
+- Après un redémarrage, le profil réseau de DC01 peut repasser en « Private ». Un réglage de Windows demande désormais à la carte d'attendre le domaine ; en secours : `Restart-NetAdapter -Name "Ethernet"`.
 - Un seul contrôleur de domaine : aucune redondance.
 - Licences d'évaluation à durée limitée.
-- DC01 et CLIENT01 ne sont pas encore supervisés par Zabbix.
 
 > Aucun mot de passe (administrateur, DSRM, comptes de test) ne figure dans ce dépôt : ils ont été saisis dans des invites masquées. Les photos d'écran ont été recadrées pour retirer les champs de mot de passe et le nom du compte local du client.
