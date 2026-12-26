@@ -1,6 +1,6 @@
 # Problèmes rencontrés et résolus
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests et supervision](tests-et-supervision.md) · Problèmes résolus · [Feuille de route](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · Problèmes résolus · [Étapes](feuille-de-route.md)
 
 > Garder une trace des erreurs fait partie des objectifs du projet. Voici les problèmes rencontrés, avec le symptôme, la démarche de diagnostic et la solution.
 
@@ -72,7 +72,7 @@
 
 **Solution.** `Restart-Service NlaSvc -Force` a expiré, mais `Restart-NetAdapter -Name "Ethernet"` a reclassé la carte en `DomainAuthenticated`. Le port 389 a répondu et la jonction au domaine a réussi.
 
-**À retenir.** Quand un service est en écoute mais injoignable, vérifier le profil réseau et le pare-feu de la machine. Le problème peut revenir après un redémarrage de DC01 : une solution durable reste à étudier.
+**À retenir.** Quand un service est en écoute mais injoignable, vérifier le profil réseau et le pare-feu de la machine. Le problème pouvait revenir après un redémarrage de DC01 : un réglage du service réseau de Windows (`AlwaysExpectDomainController`) lui demande désormais d'attendre le domaine.
 
 ![Port 389 fermé vu du client](img/40-pb-client-ldap-bloque.jpg)
 
@@ -98,7 +98,47 @@
 - **« Press any key to boot from CD or DVD »** passé trop vite : « No bootable option ». Réinitialisation de la VM et appui immédiat sur une touche.
 - **Compte Microsoft exigé** par l'assistant : l'option « Sign-in options > Domain join instead » crée un compte local, sans compte Microsoft ni Internet.
 
-## Autres points de la version finale
+## 16. Machines virtuelles gelées (partie D)
+
+**Symptôme.** Des machines ne répondaient plus, sans aucune erreur dans leurs journaux. **Diagnostic.** Deux causes, côté PC et non côté machines : la mise en veille du PC, puis la mémoire saturée (plus de 90 %) quand toutes les machines tournaient avec le navigateur. **Solution.** Veille désactivée sur secteur, mémoire de chaque machine revue, CLIENT01 allumé seulement quand il sert. **À retenir.** Une machine virtuelle dépend de la santé de son hôte. Et trop réduire n'est pas mieux : DC01 a eu des coupures avec 3 Go, réglées en passant à 6 Go.
+
+## 17. Horloge en retard de 2 minutes 26 (partie D)
+
+**Symptôme.** Zabbix signale que SRV-DMZ01 n'est pas à l'heure. **Diagnostic.** Comparaison des trois horloges (Zabbix, pfSense, SRV-DMZ01) : seule la dernière dérivait, après un gel de la machine. **Solution.** Resynchronisation, puis vérification toutes les 4 minutes au plus. **À retenir.** Une horloge fausse rend les journaux inutilisables et peut bloquer les codes à usage unique.
+
+## 18. Zabbix sans adresse IP (partie D)
+
+**Symptôme.** La supervision ne démarrait plus : le serveur n'avait pas reçu d'adresse du DHCP de DC01. **Solution.** Adresse fixe. **À retenir.** Le serveur de supervision ne doit pas dépendre d'un service qu'il surveille.
+
+## 19. VPN sans réponse depuis le téléphone (partie D)
+
+**Symptôme.** « Connection Timeout » dans OpenVPN Connect, sans refus de mot de passe. **Diagnostic.** Capture `tcpdump` sur le WAN pendant une minute : 1137 paquets vus, aucun venant du téléphone. Or c'est ce téléphone qui fournissait la connexion Internet du lab : il n'envoie pas le trafic de ses propres applications vers les appareils de son partage. **Solution.** Test refait depuis un PC, réussi. **À retenir.** Avant de toucher à une configuration, prouver que le trafic arrive. Le serveur n'avait aucun défaut.
+
+## 20. Double authentification SSH : code demandé deux fois (partie D)
+
+**Symptôme.** Le premier code était accepté, le second refusé. **Cause.** La ligne du module figurait en double dans la configuration PAM, et un code ne sert qu'une fois. Le délai de connexion de 30 secondes était aussi trop court pour saisir la clé et le code. **Solution.** Doublon supprimé, délai porté à 60 secondes. **À retenir.** Garder une session de secours ouverte pendant toute modification de l'accès SSH.
+
+## 21. La base de données de Zabbix ne démarrait plus (partie D)
+
+**Symptôme.** « Database error » dans Zabbix. **Diagnostic.** MySQL croyait qu'un autre processus utilisait son fichier : un arrêt brutal avait laissé des fichiers de verrou. Mémoire, disque et mises à jour ont été écartés un par un. **Solution.** Vérifier qu'aucun processus MySQL ne tourne, supprimer les verrous, redémarrer. Données intactes. **À retenir.** Toujours arrêter proprement une machine qui héberge une base de données.
+
+## 22. Un filtrage réseau qui coupait le DNS (partie D)
+
+**Symptôme.** Le serveur Zabbix ne résolvait plus aucun nom, alors que DC01 répondait au ping. **Cause.** Le filtrage UDP ajouté pour durcir le serveur n'autorisait que les réponses d'un DNS public, pas celles de DC01 et de pfSense. **Solution.** Autoriser ces deux adresses, puis enregistrer les règles. **À retenir.** Après un durcissement, retester les fonctions de base et pas seulement ce qu'on voulait bloquer.
+
+## 23. Ansible et un Python trop ancien (partie D)
+
+**Symptôme.** Rocky Linux 8 fournit Python 3.6, que la version d'Ansible utilisée ne sait plus piloter. **Solution.** Installer Python 3.12 à côté, l'indiquer dans l'inventaire, et remplacer le module `dnf` par un simple contrôle `rpm -q`.
+
+## 24. SNMPv3 muet après la mise à jour de pfSense (partie D)
+
+**Symptôme.** Plus de données après le passage en 2.9.2. **Cause.** L'identifiant SNMPv3 de pfSense avait changé, et Zabbix gardait l'ancien en mémoire. **Solution.** Vider le cache SNMPv3 de Zabbix.
+
+## 25. Disque plein à cause des instantanés (partie D)
+
+**Symptôme.** Impossible de créer un nouvel instantané : disque externe plein. **Cause.** Environ 65 instantanés accumulés. **Solution.** N'en garder qu'un par machine : 182 Go libérés. **À retenir.** Un instantané est un point de retour temporaire, pas une sauvegarde. Les prendre machine éteinte et supprimer les anciens au fur et à mesure.
+
+## Autres points des premières parties
 
 - **Ctrl+Alt+Suppr** est intercepté par le PC hôte : utiliser le menu VirtualBox Entrée > Clavier > Insérer Ctrl-Alt-Suppr.
 - **Écran noir** après le renommage de DC01 : une réinitialisation de la VM a suffi.
@@ -106,4 +146,4 @@
 
 ## Aller plus loin
 
-Le déroulé détaillé, avec toutes les captures, se trouve dans le [rapport PDF final](../rapport/rapport-homelab-final.pdf).
+Le déroulé détaillé des parties A à C, avec toutes les captures, se trouve dans le [rapport PDF](../rapport/rapport-homelab-final.pdf).

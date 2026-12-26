@@ -1,6 +1,6 @@
 # Règles de filtrage pfSense
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Adressage](plan-adressage.md) · Règles pfSense · [Tests et supervision](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Feuille de route](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · Règles pfSense · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 pfSense évalue les règles **de haut en bas** et applique la première qui correspond. L'ordre ci-dessous est donc voulu.
 
@@ -40,7 +40,33 @@ L'alias `PORTS_INTERDITS` regroupe les ports **23 (Telnet)** et **25 (SMTP)**.
 
 ![Journal pfSense : ping bloqué](img/16-pfsense-log-ping-bloque.jpg)
 
-## Pistes suivantes
+## Règles de la DMZ
 
-- Règles sur le WAN et filtrage entre sous-réseaux lorsque la partie A sera reliée à pfSense.
-- Exporter la configuration de pfSense avant toute modification, sans jamais la publier telle quelle (elle peut contenir des secrets).
+La DMZ a droit au strict nécessaire. Tout ce qui vise pfSense ou le LAN est bloqué et journalisé.
+
+| # | Action | Protocole | Destination | Description | Journalisée |
+|---|---|---|---|---|---|
+| 1 | Autoriser | ICMP (echo request) | pfSense | Ping de la passerelle | Non |
+| 2 | Autoriser | UDP 53 | pfSense | DNS | Non |
+| 3 | Autoriser | UDP 123 | pfSense | Heure (NTP) | Non |
+| 4 | Bloquer | Tous | pfSense | La DMZ n'administre pas le pare-feu | Oui |
+| 5 | Bloquer | Tous | LAN | **La DMZ ne joint jamais le LAN** | Oui |
+| 6 | Autoriser | TCP 80 et 443 | Internet | Mises à jour | Non |
+
+L'ordre compte : la règle 5 doit passer avant la règle 6, sinon la DMZ pourrait ouvrir les pages web du LAN.
+
+![Règles de l'interface DMZ](img/59-dmz-regles-pfsense.png)
+
+## Règles du VPN
+
+| Interface | Action | Trafic | Journalisée |
+|---|---|---|---|
+| WAN | Autoriser | UDP 1194 vers l'adresse WAN, en IPv4, depuis le réseau WAN seulement | Oui |
+| OpenVPN | Autoriser | 10.8.0.0/24 vers Zabbix, HTTP et HTTPS | Oui |
+| OpenVPN | Bloquer | Tout le reste | Oui |
+
+Les tests de ces deux zones sont dans la [partie D](partie-d-securite-exploitation.md).
+
+## Bonne pratique
+
+Exporter la configuration de pfSense avant toute modification, sans jamais la publier telle quelle : elle peut contenir des secrets.

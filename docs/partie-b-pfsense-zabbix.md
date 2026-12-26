@@ -1,6 +1,6 @@
 # Partie B — pfSense et Zabbix (VirtualBox)
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · Partie B · [Partie C](partie-c-windows-server.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests et supervision](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Feuille de route](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · Partie B · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 > **En bref** : un pare-feu pfSense installé et sécurisé dans une VM VirtualBox, avec des règles de filtrage testées et journalisées, et un serveur Zabbix qui le supervise via SNMP (tableau de bord et alerte de disponibilité).
 
@@ -16,7 +16,7 @@ Zabbix (192.168.56.104) ── supervise pfSense via SNMP
 
 Le détail des interfaces et des adresses est dans la page [Adressage](plan-adressage.md).
 
-> Dans la version finale, le contrôleur de domaine DC01 (192.168.56.10) a rejoint ce réseau et fournit le DHCP du LAN à la place de pfSense. Voir la [partie C](partie-c-windows-server.md).
+> Dans la version finale, le contrôleur de domaine DC01 (192.168.56.10) a rejoint ce réseau et fournit le DHCP du LAN à la place de pfSense. Voir la [partie C](partie-c-windows-server.md). pfSense a ensuite été mis à jour en 2.9.2, et la supervision est passée en SNMPv3 chiffré : voir la [partie D](partie-d-securite-exploitation.md).
 
 ## Étapes réalisées
 
@@ -47,5 +47,6 @@ Le détail des interfaces et des adresses est dans la page [Adressage](plan-adre
 
 ## Pour aller plus loin
 
-- Les tests réalisés et ceux à faire sont dans [Tests et supervision](tests-et-supervision.md), avec le tableau de bord et l'alerte Zabbix.
-- Cette partie n'est pas encore reliée à la [Partie A](partie-a-vlan.md) : c'est un objectif de l'étape 1 de la [feuille de route](feuille-de-route.md).
+- Les tests sont dans [Tests et supervision](tests-et-supervision.md), avec le tableau de bord et l'alerte Zabbix.
+- La DMZ, le VPN et la supervision chiffrée sont dans la [partie D](partie-d-securite-exploitation.md).
+- La [Partie A](partie-a-vlan.md) est une simulation Packet Tracer, indépendante de ce réseau.
