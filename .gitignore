@@ -1,5 +1,9 @@
 # Sauvegardes : contiennent des comptes, des clés ou des configurations complètes
 *.xml
+# Exceptions : règles Wazuh écrites pour le lab, relues et sans secret
+!configs/wazuh/pfsense_lab_decoders.xml
+!configs/wazuh/pfsense_lab_rules.xml
+!configs/wazuh/blocage-automatique.xml
 *.tar.gz
 *.sql
 *.sql.gz

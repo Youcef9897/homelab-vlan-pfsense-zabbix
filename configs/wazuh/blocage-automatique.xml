@@ -1,0 +1,21 @@
+<!-- Blocage automatique apres une force brute SSH.
+     A ajouter a la fin de /var/ossec/etc/ossec.conf, puis redemarrer wazuh-manager.
+     La commande firewall-drop est deja definie dans la configuration d'origine. -->
+<ossec_config>
+  <!-- Adresses a ne jamais bloquer -->
+  <global>
+    <white_list>192.168.56.1</white_list>    <!-- PC d'administration -->
+    <white_list>192.168.56.254</white_list>  <!-- pfSense, cote LAN -->
+    <white_list>192.168.56.10</white_list>   <!-- DC01 -->
+    <white_list>192.168.56.30</white_list>   <!-- WAZUH01 -->
+    <white_list>192.168.60.254</white_list>  <!-- pfSense, cote DMZ -->
+  </global>
+
+  <!-- 5712 : compte inexistant ; 5763 : compte existant -->
+  <active-response>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>5712,5763</rules_id>
+    <timeout>600</timeout>
+  </active-response>
+</ossec_config>

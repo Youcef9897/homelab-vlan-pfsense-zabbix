@@ -1,0 +1,21 @@
+<group name="pfsense,">
+  <rule id="100101" level="0">
+    <decoded_as>pfsense-lab</decoded_as>
+    <description>pfSense : journal du pare-feu</description>
+  </rule>
+
+  <!-- Garde une trace de chaque connexion bloquee par pfSense -->
+  <rule id="100102" level="5">
+    <if_sid>100101</if_sid>
+    <action>block</action>
+    <description>pfSense : connexion bloquee de $(srcip) vers $(dstip)</description>
+    <group>firewall_block,</group>
+  </rule>
+
+  <!-- Ignore le bruit : carte cote Internet (em0) et annonces IPv6 -->
+  <rule id="100103" level="0">
+    <if_sid>100102</if_sid>
+    <match>,em0,|ff02::</match>
+    <description>pfSense : bruit ignore</description>
+  </rule>
+</group>
