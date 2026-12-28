@@ -1,6 +1,6 @@
 # Plan d'adressage et interfaces
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · Adressage · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · Adressage · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 Ce document détaille l'adressage IP du lab. Les valeurs viennent des configurations réelles du lab (voir [`configs/`](../configs/)).
 
@@ -19,7 +19,7 @@ Politique de sécurité : une ACL empêche le VLAN 30 (INVITES) de communiquer a
 
 Le switch est administrable sur 192.168.10.2 (interface Vlan10, passerelle 192.168.10.1). Les configurations complètes, sans secret, sont dans [`configs/`](../configs/). Le serveur DNS distribué est 8.8.8.8.
 
-## Parties B, C et D — réseaux VirtualBox
+## Parties B à E — réseaux VirtualBox
 
 | Machine | Interface | Adresse | Mode VirtualBox | Rôle |
 |---|---|---|---|---|
@@ -29,6 +29,8 @@ Le switch est administrable sur 192.168.10.2 (interface Vlan10, passerelle 192.1
 | pfSense | DMZ | 192.168.60.254/24 | Réseau interne | Passerelle de la DMZ, DNS et heure |
 | Zabbix | LAN | 192.168.56.104/24 (fixe) | Réseau privé hôte (Host-Only) | Supervision de toutes les machines et de pfSense (SNMPv3) |
 | ADMIN01 (Debian 13) | LAN | 192.168.56.20/24 (fixe) | Réseau privé hôte (Host-Only) | Poste d'administration, Ansible |
+| WAZUH01 (Amazon Linux 2023) | LAN | 192.168.56.30/24 (fixe) | Réseau privé hôte (Host-Only) | SIEM Wazuh |
+| Machine de test (Kali Linux) | LAN | DHCP (192.168.56.101 observé) | Réseau privé hôte (Host-Only) | Simulations, éteinte le reste du temps |
 | SRV-DMZ01 (Debian 13) | DMZ | 192.168.60.10/24 (fixe) | Réseau interne | Site web exposé |
 | Clients VPN | Tunnel | 10.8.0.0/24 | OpenVPN sur pfSense | Accès distant à Zabbix |
 | CLIENT01 (Windows 11) | LAN | DHCP (192.168.56.100 observé) | Réseau privé hôte (Host-Only) | Poste client membre du domaine |

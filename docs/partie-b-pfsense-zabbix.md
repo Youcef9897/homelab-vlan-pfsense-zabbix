@@ -1,6 +1,6 @@
 # Partie B — pfSense et Zabbix (VirtualBox)
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · Partie B · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · Partie B · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 > **En bref** : un pare-feu pfSense installé et sécurisé dans une VM VirtualBox, avec des règles de filtrage testées et journalisées, et un serveur Zabbix qui le supervise via SNMP (tableau de bord et alerte de disponibilité).
 

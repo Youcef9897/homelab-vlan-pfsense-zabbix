@@ -1,6 +1,6 @@
 # Règles de filtrage pfSense
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · Règles pfSense · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · Règles pfSense · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 pfSense évalue les règles **de haut en bas** et applique la première qui correspond. L'ordre ci-dessous est donc voulu.
 
@@ -46,16 +46,17 @@ La DMZ a droit au strict nécessaire. Tout ce qui vise pfSense ou le LAN est blo
 
 | # | Action | Protocole | Destination | Description | Journalisée |
 |---|---|---|---|---|---|
-| 1 | Autoriser | ICMP (echo request) | pfSense | Ping de la passerelle | Non |
-| 2 | Autoriser | UDP 53 | pfSense | DNS | Non |
-| 3 | Autoriser | UDP 123 | pfSense | Heure (NTP) | Non |
-| 4 | Bloquer | Tous | pfSense | La DMZ n'administre pas le pare-feu | Oui |
-| 5 | Bloquer | Tous | LAN | **La DMZ ne joint jamais le LAN** | Oui |
-| 6 | Autoriser | TCP 80 et 443 | Internet | Mises à jour | Non |
+| 1 | Autoriser | TCP 1514 et 1515 | WAZUH01, depuis SRV-DMZ01 seulement | Agent Wazuh vers son serveur | Non |
+| 2 | Autoriser | ICMP (echo request) | pfSense | Ping de la passerelle | Non |
+| 3 | Autoriser | UDP 53 | pfSense | DNS | Non |
+| 4 | Autoriser | UDP 123 | pfSense | Heure (NTP) | Non |
+| 5 | Bloquer | Tous | pfSense | La DMZ n'administre pas le pare-feu | Oui |
+| 6 | Bloquer | Tous | LAN | **La DMZ ne joint jamais le LAN** (sauf la règle 1) | Oui |
+| 7 | Autoriser | TCP 80 et 443 | Internet | Mises à jour | Non |
 
-L'ordre compte : la règle 5 doit passer avant la règle 6, sinon la DMZ pourrait ouvrir les pages web du LAN.
+L'ordre compte : la règle 6 doit passer avant la règle 7, sinon la DMZ pourrait ouvrir les pages web du LAN. La règle 1, ajoutée avec le [SIEM](partie-e-siem-wazuh.md), est la **seule ouverture** de la DMZ vers le LAN : une seule machine de départ, une seule d'arrivée, deux ports.
 
-![Règles de l'interface DMZ](img/59-dmz-regles-pfsense.png)
+![Règles de l'interface DMZ](img/98-pfsense-regles-dmz-wazuh.png)
 
 ## Règles du VPN
 

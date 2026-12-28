@@ -1,8 +1,8 @@
 # Étapes du projet
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · Étapes
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · Étapes
 
-Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision, puis sécurité**.
+Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision, puis sécurité, puis détection**.
 
 ## Étape 1 — Le réseau
 
@@ -35,10 +35,17 @@ Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision,
 - [x] Alertes reliées au référentiel MITRE ATT&CK, avec temps de détection
 - [x] Exercices de panne et d'attaque simulée, une fiche pour chacun
 
-Les étapes 3 et 4 sont détaillées dans la [partie D](partie-d-securite-exploitation.md) et dans [Détection et incidents](detection-et-incidents.md).
+## Étape 5 — Le SIEM
+
+- [x] Serveur Wazuh, agents sur DC01 et SRV-DMZ01
+- [x] Journaux de pfSense reçus et compris par Wazuh
+- [x] Appareil non autorisé simulé dans le réseau interne : quatre comportements testés
+- [x] Blocage automatique d'une force brute SSH, posé puis retiré
+
+Les étapes 3 et 4 sont détaillées dans la [partie D](partie-d-securite-exploitation.md) et dans [Détection et incidents](detection-et-incidents.md), l'étape 5 dans la [partie E](partie-e-siem-wazuh.md).
 
 ## Ce que le lab ne couvre pas
 
-- Pas de SIEM ni de détection d'intrusion : les alertes viennent de Zabbix.
+- Pas de sonde réseau : un scan entre deux machines du même réseau peut passer inaperçu.
 - Pas de redondance : un seul pare-feu et un seul contrôleur de domaine.
 - Les VLAN de la partie A sont simulés dans Packet Tracer, sans liaison avec le réseau VirtualBox.
