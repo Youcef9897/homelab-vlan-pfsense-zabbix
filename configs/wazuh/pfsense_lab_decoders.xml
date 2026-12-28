@@ -1,0 +1,16 @@
+<!-- Lecture des journaux pfSense envoyes sans nom de machine : "filterlog[1234]: ..." -->
+<decoder name="pfsense-lab">
+  <prematch type="pcre2">^filterlog\[\d+\]: </prematch>
+</decoder>
+
+<decoder name="pfsense-lab-champs">
+  <parent>pfsense-lab</parent>
+  <regex type="pcre2" offset="after_parent">^[^,]*,[^,]*,[^,]*,([^,]*),([^,]*),[^,]*,(\w+),(\w+),4,(?:[^,]*,){7}(\w+),[^,]*,([\d.]+),([\d.]+)</regex>
+  <order>id,carte,action,sens,protocol,srcip,dstip</order>
+</decoder>
+
+<decoder name="pfsense-lab-champs">
+  <parent>pfsense-lab</parent>
+  <regex type="pcre2" offset="after_regex">^,(\d+),(\d+)</regex>
+  <order>srcport,dstport</order>
+</decoder>
