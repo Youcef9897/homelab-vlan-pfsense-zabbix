@@ -1,8 +1,8 @@
 # Homelab réseau et sécurité
 
-Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Active Directory, serveur exposé dans une zone isolée, accès distant par VPN, supervision et alertes de sécurité. Projet personnel mené en parallèle de ma formation Cisco NetAcad (parcours CCNA). Chaque étape est documentée, **y compris les erreurs**.
+Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Active Directory, serveur exposé dans une zone isolée, accès distant par VPN, supervision, et un SIEM qui détecte puis bloque une intrusion simulée. Projet personnel mené en parallèle de ma formation Cisco NetAcad (parcours CCNA). Chaque étape est documentée, **y compris les erreurs**.
 
-**Navigation :** Accueil · [Partie A](docs/partie-a-vlan.md) · [Partie B](docs/partie-b-pfsense-zabbix.md) · [Partie C](docs/partie-c-windows-server.md) · [Partie D](docs/partie-d-securite-exploitation.md) · [Détection et incidents](docs/detection-et-incidents.md) · [Adressage](docs/plan-adressage.md) · [Règles pfSense](docs/regles-pfsense.md) · [Tests](docs/tests-et-supervision.md) · [Problèmes résolus](docs/problemes-resolus.md) · [Étapes](docs/feuille-de-route.md)
+**Navigation :** Accueil · [Partie A](docs/partie-a-vlan.md) · [Partie B](docs/partie-b-pfsense-zabbix.md) · [Partie C](docs/partie-c-windows-server.md) · [Partie D](docs/partie-d-securite-exploitation.md) · [Partie E](docs/partie-e-siem-wazuh.md) · [Détection et incidents](docs/detection-et-incidents.md) · [Adressage](docs/plan-adressage.md) · [Règles pfSense](docs/regles-pfsense.md) · [Tests](docs/tests-et-supervision.md) · [Problèmes résolus](docs/problemes-resolus.md) · [Étapes](docs/feuille-de-route.md)
 
 ![Architecture du lab : LAN, DMZ et accès distant autour de pfSense](docs/img/schema-homelab-securite.png)
 
@@ -12,6 +12,7 @@ Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Act
 |---|---|
 | Comprendre le projet en deux minutes | Cette page |
 | Voir la sécurité : DMZ, VPN, double authentification, sauvegardes, Ansible | [Partie D](docs/partie-d-securite-exploitation.md) |
+| Voir le SIEM : intrusion simulée, alertes et blocage automatique | [Partie E](docs/partie-e-siem-wazuh.md) |
 | Voir les alertes et les incidents traités | [Détection et incidents](docs/detection-et-incidents.md) |
 | Voir les VLAN, OSPF et l'IPv6 | [Partie A](docs/partie-a-vlan.md) |
 | Voir le pare-feu et la supervision | [Partie B](docs/partie-b-pfsense-zabbix.md) |
@@ -28,6 +29,8 @@ Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Act
 | Des échanges lus sur le réseau | Supervision en SNMPv3 | [Contenu chiffré dans la capture](docs/partie-d-securite-exploitation.md#4-supervision-chiffrée-snmpv3) |
 | Un appareil inconnu branché au réseau | Sécurité des ports du switch | [Le port se coupe tout seul](docs/partie-a-vlan.md#bloquer-un-appareil-non-autorisé) |
 | Une attaque qui passe inaperçue | Alertes reliées à MITRE ATT&CK | [Scan détecté en 1 min 17 s, compte verrouillé en 42 s](docs/detection-et-incidents.md#matrice-de-détection) |
+| Des mots de passe essayés en série depuis l'intérieur | Blocage automatique par le SIEM Wazuh | [Adresse bloquée en moins de deux secondes, libérée 10 minutes après](docs/partie-e-siem-wazuh.md#3-réagir-tout-seul--le-blocage-automatique) |
+| Un compte administrateur créé en cachette | Alerte du SIEM | [Ajout au groupe Domain Admins signalé, niveau 12](docs/partie-e-siem-wazuh.md#création-dun-compte-administrateur) |
 | Une panne ou une perte de fichiers | Sauvegardes chaque nuit | [Fichier supprimé puis restauré](docs/partie-d-securite-exploitation.md#6-sauvegardes-et-restauration) |
 | Un réglage modifié sans que personne ne le voie | Configuration décrite avec Ansible | [Dérive corrigée, second passage sans changement](docs/partie-d-securite-exploitation.md#9-ansible--la-configuration-décrite-comme-du-code) |
 
@@ -41,6 +44,8 @@ Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Act
 | Zabbix | Rocky Linux 8, Zabbix 7.0 | Supervision, journaux et alertes |
 | SRV-DMZ01 | Debian 13 | Site web Nginx, dans la DMZ |
 | ADMIN01 | Debian 13 | Poste d'administration, Ansible |
+| WAZUH01 | Amazon Linux 2023, Wazuh 4.14 | SIEM : journaux réunis, alertes, blocage automatique |
+| Machine de test | Kali Linux | Joue l'appareil non autorisé pendant les simulations, éteinte sinon |
 
 Toutes tournent dans VirtualBox. Les VLAN, OSPF, l'IPv6 et la sécurité des ports sont réalisés à part, dans Cisco Packet Tracer.
 
@@ -51,6 +56,7 @@ Toutes tournent dans VirtualBox. Les VLAN, OSPF, l'IPv6 et la sécurité des por
 - **Systèmes** : domaine Active Directory, 3 stratégies de groupe testées, comptes créés par script, serveurs Debian
 - **Exploitation** : supervision, sauvegardes restaurées, mises à jour, rapport quotidien, Ansible
 - **Sécurité** : DMZ, VPN, double authentification, SNMPv3, durcissement SSH, Sysmon, alertes, fiches d'incident
+- **Détection et réaction** : SIEM Wazuh, règles écrites pour pfSense, intrusion simulée, blocage automatique
 
 Les limites du lab sont écrites en bas des pages concernées.
 
@@ -59,10 +65,10 @@ Les limites du lab sont écrites en bas des pages concernées.
 | Dossier | Contenu |
 |---|---|
 | [`docs/`](docs/) | Les pages du projet et les captures |
-| [`configs/`](configs/) | Configurations des switchs et des routeurs, sans mot de passe |
-| [`scripts/`](scripts/) | Scripts PowerShell ([mode d'emploi](scripts/windows-server/README.md)) et script de sauvegarde Linux |
+| [`configs/`](configs/) | Configurations des switchs, des routeurs et de [Wazuh](configs/wazuh/README.md), sans mot de passe |
+| [`scripts/`](scripts/) | Scripts PowerShell ([mode d'emploi](scripts/windows-server/README.md)) , script de sauvegarde Linux et installation des agents Wazuh |
 | [`ansible/`](ansible/) | Playbook, inventaire et [mode d'emploi](ansible/README.md) |
-| [`rapport/`](rapport/) | [Rapport PDF des parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) |
+| [`rapport/`](rapport/) | [Rapport des parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) et [rapport de la partie E, Wazuh](rapport/rapport-detection-wazuh.pdf) (11 pages) |
 
 ## Confidentialité
 

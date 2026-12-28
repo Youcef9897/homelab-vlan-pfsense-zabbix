@@ -1,6 +1,6 @@
 # Problèmes rencontrés et résolus
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · Problèmes résolus · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · Problèmes résolus · [Étapes](feuille-de-route.md)
 
 > Garder une trace des erreurs fait partie des objectifs du projet. Voici les problèmes rencontrés, avec le symptôme, la démarche de diagnostic et la solution.
 
@@ -137,6 +137,24 @@
 ## 25. Disque plein à cause des instantanés (partie D)
 
 **Symptôme.** Impossible de créer un nouvel instantané : disque externe plein. **Cause.** Environ 65 instantanés accumulés. **Solution.** N'en garder qu'un par machine : 182 Go libérés. **À retenir.** Un instantané est un point de retour temporaire, pas une sauvegarde. Les prendre machine éteinte et supprimer les anciens au fur et à mesure.
+
+## 26. Le disque de pfSense se décroche (partie E)
+
+**Symptôme.** pfSense ne répond plus. Sa console affiche `Command timeout`, puis « Pool 'pfSense' has encountered an uncorrectable I/O failure ». **Cause.** Toutes les machines partagent un disque externe. Pendant l'import d'une grosse machine virtuelle, il répondait trop lentement et pfSense a cru son disque perdu. **Solution.** Délai d'attente du disque porté à 180 secondes (`kern.cam.ada.default_timeout`), puis redémarrage. Même réglage sur WAZUH01. **À retenir.** Ne pas lancer de grosse copie pendant que les machines travaillent sur le même disque.
+
+![Console pfSense : le disque ne répond plus](img/97-pfsense-disque-decroche.jpg)
+
+## 27. Wazuh reçoit les journaux de pfSense sans les comprendre (partie E)
+
+**Symptôme.** pfSense envoie ses journaux, mais aucune alerte n'apparaît. **Cause.** Les lignes arrivent sans nom de machine (`filterlog[1234]: …`), un format que la lecture prévue par Wazuh n'attend pas. **Solution.** Un décodeur et trois règles écrits pour ce format ([`configs/wazuh/`](../configs/wazuh/)). **Vérification.** Sept connexions bloquées par pfSense, sept alertes dans Wazuh.
+
+## 28. Un blocage annoncé mais jamais appliqué (partie E)
+
+**Symptôme.** Wazuh détecte la force brute et lance le blocage, mais la machine de test peut encore essayer des mots de passe. **Diagnostic.** Le journal `active-responses.log` donne la réponse : « The iptables file 'iptables' is not accessible ». L'outil n'est pas installé d'origine sur Amazon Linux 2023. **Solution.** `sudo dnf install -y iptables`, puis nouveau test complet : règle posée à 13:03:09, retirée à 13:13:10.
+
+![Journal de Wazuh : échec à 12:24, blocage réussi à 13:03](img/95-wazuh01-journal-riposte.png)
+
+**À retenir.** Une connexion qui semble figée ne prouve pas un blocage. La preuve, c'est la règle du pare-feu.
 
 ## Autres points des premières parties
 

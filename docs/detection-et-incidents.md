@@ -1,8 +1,8 @@
 # Détection et incidents
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · Détection et incidents · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · Détection et incidents · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
-> **En bref** : bloquer ne suffit pas, il faut aussi **être prévenu**. Cette page présente les alertes du lab, leur temps de détection mesuré, le tri des fausses alertes et les incidents traités.
+> **En bref** : bloquer ne suffit pas, il faut aussi **être prévenu**. Cette page présente les alertes du lab, leur temps de détection mesuré, le tri des fausses alertes et les incidents traités. Ces alertes viennent de **Zabbix** ; l'intrusion simulée et le blocage automatique avec le SIEM **Wazuh** sont dans la [partie E](partie-e-siem-wazuh.md).
 
 Tous les tests ont été faits **sur mes propres machines**, dans le réseau isolé du lab.
 
@@ -112,6 +112,6 @@ Pannes non prévues, survenues pendant la construction du lab. Les diagnostics c
 
 ## Limites
 
-- Zabbix est un outil de supervision, pas un SIEM : il compte des événements, mais ne relie pas plusieurs sources entre elles.
+- Zabbix est un outil de supervision, pas un SIEM : il compte des événements, mais ne relie pas plusieurs sources entre elles. Un SIEM a été ajouté ensuite : voir la [partie E](partie-e-siem-wazuh.md).
 - Le compte verrouillé reste verrouillé même quand l'alerte se ferme : l'alerte signale l'événement, pas l'état du compte.
-- Le trafic autorisé n'est pas analysé : le lab n'a pas de système de détection d'intrusion.
+- Le trafic autorisé n'est pas analysé : le lab n'a pas de sonde réseau.

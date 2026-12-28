@@ -1,6 +1,6 @@
 # Tests de connectivité et supervision
 
-**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · Tests · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
+**Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · [Partie E](partie-e-siem-wazuh.md) · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · Tests · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
 ## Tests réalisés
 
@@ -63,7 +63,20 @@
 | Restauration | Supprimer un fichier de `/etc`, le reprendre dans l'archive | Fichier revenu | Conforme | Réalisé |
 | Ansible | Lancer le playbook deux fois | Second passage sans changement | `changed=0` | Réalisé |
 
-Les preuves en images sont dans la [partie D](partie-d-securite-exploitation.md), et les tests d'alerte dans [Détection et incidents](detection-et-incidents.md).
+### Partie E — SIEM Wazuh
+
+| Test | Commande ou action | Résultat attendu | Résultat obtenu | Statut |
+|---|---|---|---|---|
+| Agents Wazuh | Liste des agents dans la console | DC01 et SRV-DMZ01 actifs | 2 agents actifs | Réalisé |
+| Journaux de pfSense | `nc -zvw1 192.168.56.10 440-446` depuis SRV-DMZ01 | 7 blocages visibles dans Wazuh | 7 sur 7 | Réalisé |
+| Scan interne | `nmap 192.168.56.0/24` depuis la machine de test | Alerte Wazuh | Scan réussi, alerte non démontrée | Partiel |
+| Force brute SSH | Mots de passe faux en série sur WAZUH01 | Alerte de force brute | Règle 5712, niveau 10 | Réalisé |
+| Compte administrateur | `net user` puis `net group "Domain Admins"` sur DC01 | Alerte | Règle 60159, niveau 12 ; compte supprimé | Réalisé |
+| Antivirus coupé | `Set-MpPreference -DisableRealtimeMonitoring $true` sur DC01 | Alerte | Règle 62152, niveau 5 ; protection réactivée | Réalisé |
+| Blocage automatique | Force brute SSH, puis `iptables -L INPUT -n` | Adresse bloquée | Règle `DROP` posée à 13:03:09 | Réalisé |
+| Levée du blocage | Même commande 10 minutes après | Règle disparue | Retirée à 13:13:10 | Réalisé |
+
+Les preuves en images sont dans la [partie D](partie-d-securite-exploitation.md) et la [partie E](partie-e-siem-wazuh.md), et les tests d'alerte dans [Détection et incidents](detection-et-incidents.md).
 
 ## Supervision Zabbix
 
