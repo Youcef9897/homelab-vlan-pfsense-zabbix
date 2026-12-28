@@ -97,6 +97,7 @@ Chaque exercice a donné lieu à une fiche : détection, chronologie, impact, ac
 | Service DNS arrêté | 1 à 2 min | Service relancé | L'icône « pas d'Internet » ne prouve pas une panne réseau : tester avant d'agir |
 | Fichier de test EICAR | 21 s | Alerte fermée seule | DC01 n'avait pas cette alerte : elle a été ajoutée |
 | Scan de la DMZ vers le LAN | Aucune alerte au premier essai, 1 min 17 s après correction | Alerte fermée seule | Le pare-feu bloquait déjà, mais personne n'était prévenu |
+| Mots de passe SSH essayés depuis l'intérieur | Moins de 2 s après le 8e échec (Wazuh) | Blocage retiré seul après 10 minutes | Une alerte ne suffit pas : vérifier que le blocage est vraiment posé ([fiche](partie-e-siem-wazuh.md#fiche-dincident)) |
 | Disque presque plein | 6 min | 34 s après nettoyage | Le déclencheur attend 5 minutes pour ignorer les pics passagers |
 
 ## Incidents réels
