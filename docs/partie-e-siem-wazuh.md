@@ -115,6 +115,21 @@ Dix minutes plus tard, elle a disparu, et le journal donne l'heure du retrait :
 
 ![La règle a disparu, retrait à 13:13:10](img/96-wazuh01-blocage-leve.png)
 
+### Fiche d'incident
+
+| Élément | Constat |
+|---|---|
+| Date | 28 décembre 2026 |
+| Type | Essais répétés de mots de passe en SSH (MITRE T1110) |
+| Origine | 192.168.56.101, appareil non autorisé dans le réseau interne |
+| Cible | WAZUH01, compte `admin`, qui n'existe pas |
+| Détection | Automatique : règle Wazuh 5712, niveau 10 |
+| Durée avant blocage | 29 secondes après la première tentative, moins de 2 secondes après le huitième échec |
+| Impact | Aucun : toutes les tentatives ont été refusées |
+| Action | Adresse bloquée 10 minutes sur WAZUH01, sans intervention |
+| Cause | SSH accepte encore les mots de passe et reste ouvert à tout le réseau interne |
+| À améliorer | Connexion par clé uniquement, comme sur les autres serveurs Linux, et limitée au poste d'administration |
+
 ### Le premier essai avait échoué
 
 La configuration était acceptée, l'alerte se déclenchait, mais **rien n'était bloqué** : j'ai pu continuer à essayer des mots de passe. Le journal donnait la cause : l'outil `iptables`, utilisé par Wazuh pour bloquer, n'était pas installé sur le serveur. Le détail est dans [Problèmes résolus](problemes-resolus.md#28-un-blocage-annoncé-mais-jamais-appliqué-partie-e).
