@@ -69,7 +69,7 @@ Les limites du lab sont écrites en bas des pages concernées.
 | [`configs/`](configs/) | Configurations des switchs, des routeurs et de [Wazuh](configs/wazuh/README.md), sans mot de passe |
 | [`scripts/`](scripts/) | Scripts PowerShell ([mode d'emploi](scripts/windows-server/README.md)) , script de sauvegarde Linux et installation des agents Wazuh |
 | [`ansible/`](ansible/) | Playbook, inventaire et [mode d'emploi](ansible/README.md) |
-| [`rapport/`](rapport/) | [Rapport des parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) et [rapport de la partie E, Wazuh](rapport/rapport-detection-wazuh.pdf) (11 pages) |
+| [`rapport/`](rapport/) | [Rapport des parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) et [rapport de la partie E, Wazuh](rapport/rapport-detection-wazuh.pdf) (15 pages) |
 
 ## Confidentialité
 

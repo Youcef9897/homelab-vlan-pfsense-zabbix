@@ -115,4 +115,4 @@ Pannes non prévues, survenues pendant la construction du lab. Les diagnostics c
 
 - Zabbix est un outil de supervision, pas un SIEM : il compte des événements, mais ne relie pas plusieurs sources entre elles. Un SIEM a été ajouté ensuite : voir la [partie E](partie-e-siem-wazuh.md).
 - Le compte verrouillé reste verrouillé même quand l'alerte se ferme : l'alerte signale l'événement, pas l'état du compte.
-- Le trafic autorisé n'est pas analysé : le lab n'a pas de sonde réseau.
+- Zabbix ne voit que les connexions bloquées, pas le trafic autorisé. Une sonde réseau Suricata a été ajoutée ensuite sur le LAN, en mode alerte seulement ; la DMZ n'est pas couverte (voir la [partie E](partie-e-siem-wazuh.md#la-sonde-réseau-suricata)).
