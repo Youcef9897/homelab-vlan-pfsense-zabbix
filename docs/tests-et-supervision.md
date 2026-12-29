@@ -85,11 +85,26 @@ Les preuves en images sont dans la [partie D](partie-d-securite-exploitation.md)
 
 L'appliance Zabbix 7.0 LTS supervise DC01, CLIENT01, SRV-DMZ01 et ADMIN01 avec un agent, et pfSense avec le modèle « PFSense by SNMP ». Les échanges avec pfSense sont passés de SNMP v2c à **SNMPv3 chiffré** ; les secrets sont stockés dans des macros de type « texte secret », et pfSense n'écoute le SNMP que sur le LAN. Les journaux de pfSense arrivent aussi dans Zabbix.
 
-Les deux captures ci-dessous datent de la première version, en SNMP v2c.
+### Le tableau de bord
 
-![Tableau de bord Zabbix](img/01-dashboard-zabbix.jpg)
+Le tableau de bord « Homelab - Supervision » répond à deux questions, une par page.
+
+**Page 1 : est-ce que tout fonctionne ?** Une case par machine, verte si elle répond, rouge sinon. En dessous : la charge du processeur, de la mémoire et du disque, les problèmes en cours et le trafic vu par pfSense.
+
+![Vue d'ensemble : les six machines supervisées répondent](img/103-zabbix-vue-ensemble.png)
+
+**Page 2 : est-ce que quelqu'un essaie d'entrer ?** L'historique des alertes graves, les comptes verrouillés, le temps de réponse de pfSense et les dernières connexions bloquées. Les quatre lignes du bas viennent des tests du 29 décembre : la machine de test (192.168.56.101) est bloquée sur les ports 23 et 25.
+
+![Sécurité : alertes graves, comptes verrouillés et connexions bloquées](img/104-zabbix-securite.png)
+
+<details>
+<summary>Première version, en SNMP v2c, limitée à pfSense</summary>
+
+![Premier tableau de bord Zabbix](img/01-dashboard-zabbix.jpg)
 
 ![Hôte pfSense disponible en SNMP](img/05-zabbix-snmp-vert.jpg)
+
+</details>
 
 ### Alerte de disponibilité
 
@@ -102,7 +117,8 @@ Le déclencheur « Unavailable by ICMP ping » est passé en **PROBLEM** puis en
 ### Limites
 
 - Pas d'alerte sur la charge processeur de pfSense : le modèle utilisé n'en fournit pas par défaut. Les machines Windows et Linux, elles, en ont une.
-- En SNMPv3, certains compteurs propres au pare-feu ne remontent plus : les graphiques du tableau de bord qui les utilisaient sont vides.
+- En SNMPv3, certains compteurs propres au pare-feu, comme le nombre de connexions suivies, ne remontent plus. Le nouveau tableau de bord ne les utilise pas.
+- WAZUH01 et la machine de test ne sont pas supervisées par Zabbix.
 
 ### Bonne pratique
 

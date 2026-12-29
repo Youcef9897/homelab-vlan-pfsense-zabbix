@@ -164,6 +164,10 @@
 
 **Symptôme.** Suricata détecte bien du trafic, mais rien n'apparaît dans Wazuh. **Diagnostic.** pfSense n'envoyait en syslog que les événements du pare-feu ; les alertes de Suricata n'étaient pas transmises. **Solution.** Passer l'envoi syslog de pfSense sur « Everything », puis écrire un décodeur et des règles pour lire le format des alertes de Suricata. **Deuxième point.** Les règles livrées avec Suricata visent surtout les attaques venues d'Internet : un scan interne passait sous leur radar. Une règle propre au lab, qui compte les connexions vers des ports différents, a été ajoutée pour le détecter. **À retenir.** Une sonde qui « voit » le trafic ne sert à rien tant que ses alertes ne remontent pas et qu'aucune règle ne correspond à ce qu'on cherche.
 
+## 31. Des graphiques Zabbix vides (partie B)
+
+**Symptôme.** Les graphiques de trafic du tableau de bord restent vides, alors que pfSense répond et que ses mesures arrivent. **Diagnostic.** Le graphique cherche une mesure par son nom, `Interface [em0(WAN)]`. Dans Zabbix, elle s'appelle maintenant `Interface [em0()]`. **Cause probable.** Le nom de l'interface n'est plus transmis depuis la mise à jour de pfSense ou le passage en SNMPv3. **Solution.** Un nouveau [tableau de bord](tests-et-supervision.md#le-tableau-de-bord), avec les noms actuels. **À retenir.** Un graphique vide ne veut pas dire que la mesure manque : vérifier d'abord les dernières données reçues.
+
 ## Autres points des premières parties
 
 - **Ctrl+Alt+Suppr** est intercepté par le PC hôte : utiliser le menu VirtualBox Entrée > Clavier > Insérer Ctrl-Alt-Suppr.

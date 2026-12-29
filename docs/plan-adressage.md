@@ -27,7 +27,7 @@ Le switch est administrable sur 192.168.10.2 (interface Vlan10, passerelle 192.1
 | pfSense | LAN | 192.168.56.254/24 | Réseau privé hôte (Host-Only) | Passerelle du lab, relais DNS |
 | DC01 (Windows Server 2022) | LAN | 192.168.56.10/24 (fixe) | Réseau privé hôte (Host-Only) | Contrôleur de domaine `lab.internal` : AD DS, DNS, DHCP |
 | pfSense | DMZ | 192.168.60.254/24 | Réseau interne | Passerelle de la DMZ, DNS et heure |
-| Zabbix | LAN | 192.168.56.104/24 (fixe) | Réseau privé hôte (Host-Only) | Supervision de toutes les machines et de pfSense (SNMPv3) |
+| Zabbix | LAN | 192.168.56.104/24 (fixe) | Réseau privé hôte (Host-Only) | Supervision des machines et de pfSense (SNMPv3) |
 | ADMIN01 (Debian 13) | LAN | 192.168.56.20/24 (fixe) | Réseau privé hôte (Host-Only) | Poste d'administration, Ansible |
 | WAZUH01 (Amazon Linux 2023) | LAN | 192.168.56.30/24 (fixe) | Réseau privé hôte (Host-Only) | SIEM Wazuh |
 | Machine de test (Kali Linux) | LAN | DHCP (192.168.56.101 observé) | Réseau privé hôte (Host-Only) | Simulations, éteinte le reste du temps |
