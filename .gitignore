@@ -4,6 +4,8 @@
 !configs/wazuh/pfsense_lab_decoders.xml
 !configs/wazuh/pfsense_lab_rules.xml
 !configs/wazuh/blocage-automatique.xml
+!configs/wazuh/suricata_lab_decoders.xml
+!configs/wazuh/suricata_lab_rules.xml
 *.tar.gz
 *.sql
 *.sql.gz

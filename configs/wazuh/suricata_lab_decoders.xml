@@ -1,0 +1,18 @@
+<!-- Alertes de Suricata envoyees par pfSense en syslog -->
+<decoder name="suricata-lab">
+  <prematch type="pcre2">^suricata\[\d+\]: </prematch>
+</decoder>
+
+<!-- Nom de l'alerte, categorie et priorite -->
+<decoder name="suricata-lab-champs">
+  <parent>suricata-lab</parent>
+  <regex type="pcre2">\[\d+:(\d+):\d+\] (.+) \[Classification: ([^\]]+)\] \[Priority: (\d+)\]</regex>
+  <order>id,description,classification,priority</order>
+</decoder>
+
+<!-- Adresses source et destination (meme nom : les deux decodeurs se completent) -->
+<decoder name="suricata-lab-champs">
+  <parent>suricata-lab</parent>
+  <regex type="pcre2">\{(\w+)\} (\d+\.\d+\.\d+\.\d+):(\d+) -> (\d+\.\d+\.\d+\.\d+):(\d+)</regex>
+  <order>protocol,srcip,srcport,dstip,dstport</order>
+</decoder>

@@ -30,6 +30,7 @@ Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Act
 | Un appareil inconnu branché au réseau | Sécurité des ports du switch | [Le port se coupe tout seul](docs/partie-a-vlan.md#bloquer-un-appareil-non-autorisé) |
 | Une attaque qui passe inaperçue | Alertes reliées à MITRE ATT&CK | [Scan détecté en 1 min 17 s, compte verrouillé en 42 s](docs/detection-et-incidents.md#matrice-de-détection) |
 | Des mots de passe essayés en série depuis l'intérieur | Blocage automatique par le SIEM Wazuh | [Adresse bloquée en moins de deux secondes, libérée 10 minutes après](docs/partie-e-siem-wazuh.md#3-réagir-tout-seul--le-blocage-automatique) |
+| Un scan du réseau depuis l'intérieur | Sonde réseau Suricata reliée au SIEM | [Scan détecté, puis relié à la force brute en une alerte de niveau 13](docs/partie-e-siem-wazuh.md#la-sonde-réseau-suricata) |
 | Un compte administrateur créé en cachette | Alerte du SIEM | [Ajout au groupe Domain Admins signalé, niveau 12](docs/partie-e-siem-wazuh.md#création-dun-compte-administrateur) |
 | Une panne ou une perte de fichiers | Sauvegardes chaque nuit | [Fichier supprimé puis restauré](docs/partie-d-securite-exploitation.md#6-sauvegardes-et-restauration) |
 | Un réglage modifié sans que personne ne le voie | Configuration décrite avec Ansible | [Dérive corrigée, second passage sans changement](docs/partie-d-securite-exploitation.md#9-ansible--la-configuration-décrite-comme-du-code) |
@@ -38,7 +39,7 @@ Un petit réseau d'entreprise reconstruit chez moi : VLAN, pare-feu, domaine Act
 
 | Machine | Système | Rôle |
 |---|---|---|
-| pfSense | pfSense CE 2.9.2 | Pare-feu, routage entre les zones, serveur VPN |
+| pfSense | pfSense CE 2.9.2 | Pare-feu, routage entre les zones, serveur VPN, sonde réseau Suricata |
 | DC01 | Windows Server 2022 | Active Directory, DNS, DHCP, stratégies de groupe |
 | CLIENT01 | Windows 11 | Poste membre du domaine |
 | Zabbix | Rocky Linux 8, Zabbix 7.0 | Supervision, journaux et alertes |
@@ -56,7 +57,7 @@ Toutes tournent dans VirtualBox. Les VLAN, OSPF, l'IPv6 et la sécurité des por
 - **Systèmes** : domaine Active Directory, 3 stratégies de groupe testées, comptes créés par script, serveurs Debian
 - **Exploitation** : supervision, sauvegardes restaurées, mises à jour, rapport quotidien, Ansible
 - **Sécurité** : DMZ, VPN, double authentification, SNMPv3, durcissement SSH, Sysmon, alertes, fiches d'incident
-- **Détection et réaction** : SIEM Wazuh, règles écrites pour pfSense, intrusion simulée, blocage automatique
+- **Détection et réaction** : SIEM Wazuh, sonde réseau Suricata, règles écrites pour pfSense, intrusion simulée, corrélation de deux attaques, blocage automatique
 
 Les limites du lab sont écrites en bas des pages concernées.
 
