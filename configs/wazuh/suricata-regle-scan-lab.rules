@@ -1,0 +1,1 @@
+alert tcp 192.168.56.0/24 any -> 192.168.56.0/24 ![80,443] (msg:"LAB Port Scan interne detecte"; flags:S; threshold:type both, track by_src, count 100, seconds 10; classtype:attempted-recon; sid:1000001; rev:1;)

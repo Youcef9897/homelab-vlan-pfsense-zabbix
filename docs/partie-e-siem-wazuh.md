@@ -2,17 +2,18 @@
 
 **Navigation :** [Accueil](../README.md) · [Partie A](partie-a-vlan.md) · [Partie B](partie-b-pfsense-zabbix.md) · [Partie C](partie-c-windows-server.md) · [Partie D](partie-d-securite-exploitation.md) · Partie E · [Détection et incidents](detection-et-incidents.md) · [Adressage](plan-adressage.md) · [Règles pfSense](regles-pfsense.md) · [Tests](tests-et-supervision.md) · [Problèmes résolus](problemes-resolus.md) · [Étapes](feuille-de-route.md)
 
-> **En bref** : un SIEM rassemble les journaux de plusieurs machines et signale ce qui est suspect. Ici, **Wazuh** surveille le contrôleur de domaine, le serveur exposé et le pare-feu. Une machine de test joue un **appareil non autorisé déjà présent dans le réseau** : trois comportements sur quatre ont déclenché une alerte, et la série de mots de passe est **bloquée automatiquement, en moins de deux secondes**.
+> **En bref** : un SIEM rassemble les journaux de plusieurs machines et signale ce qui est suspect. Ici, **Wazuh** surveille le contrôleur de domaine, le serveur exposé et le pare-feu, et une sonde réseau **Suricata** observe le trafic. Une machine de test joue un **appareil non autorisé déjà présent dans le réseau** : les quatre comportements simulés ont déclenché une alerte, le **scan** et la **force brute** venus de la même adresse sont **reliés en une seule alerte**, et l'adresse est **bloquée automatiquement, en moins de deux secondes**.
 
 Toutes les simulations ont été faites **sur mes propres machines**, dans le réseau isolé du lab, les 26 et 28 décembre 2026.
 
 | Sujet | Le risque | La protection | La preuve |
 |---|---|---|---|
 | [Journaux réunis](#1-ce-qui-est-surveillé) | Des traces dispersées que personne ne lit | Tout arrive au même endroit | 2 agents actifs, 7 blocages sur 7 reçus |
+| [Scan du réseau](#la-sonde-réseau-suricata) | Un intrus repère les machines | Sonde réseau Suricata | Scan signalé, niveau 10 |
 | [Mots de passe SSH](#mots-de-passe-ssh-essayés-en-série) | Un mot de passe deviné | Alerte de force brute | 54 échecs comptés, « Brute Force » reconnu |
 | [Compte administrateur](#création-dun-compte-administrateur) | Un accès caché gardé par l'intrus | Alerte de niveau 12 | Ajout au groupe Domain Admins signalé |
 | [Antivirus coupé](#désactivation-de-lantivirus) | Une machine sans défense | Alerte dédiée | Protection en temps réel désactivée, signalée |
-| [Réaction](#3-réagir-tout-seul--le-blocage-automatique) | L'alerte arrive, mais personne n'est devant l'écran | Blocage automatique de l'adresse | Règle posée à 13:03:09, retirée à 13:13:10 |
+| [Réaction](#3-réagir-tout-seul--le-blocage-automatique) | L'alerte arrive, mais personne n'est devant l'écran | Blocage automatique, scan et force brute reliés | Adresse bloquée en moins de 2 s, 2 attaques reliées en 1 alerte de niveau 13 |
 
 ## 1. Ce qui est surveillé
 
@@ -47,18 +48,27 @@ Le scénario part du cas le plus gênant : l'intrus est **déjà à l'intérieur
 
 | Comportement simulé | Technique MITRE ATT&CK | Règle Wazuh | Niveau | Résultat |
 |---|---|---|---|---|
-| Scan du réseau | T1046 | — | — | **Détection non démontrée** |
+| Scan du réseau | T1046 | 100202 (Suricata) | 10 | **Détecté par la sonde réseau** |
 | Mots de passe SSH essayés en série | T1110 | 5712 | 10 | Détecté, puis bloqué |
+| Scan **puis** force brute, même adresse | T1046 + T1110 | 100210 | 13 | Reliés en une alerte, puis bloqué |
 | Compte ajouté aux administrateurs du domaine | T1136, T1098 | 60109, 60159 | 8 et 12 | Détecté |
 | Antivirus désactivé | T1562.001 | 62152 | 5 | Détecté |
 
 ### Scan du réseau
 
-En 3 minutes 33, `nmap` trouve cinq machines et leurs ports ouverts. Les ports 88, 389 et 445 suffisent à reconnaître un contrôleur de domaine.
+En quelques secondes, `nmap` trouve cinq machines et leurs ports ouverts. Les ports 88, 389 et 445 suffisent à reconnaître un contrôleur de domaine.
 
 ![Scan du réseau depuis la machine de test (adresses MAC masquées)](img/87-kali-scan-reseau.png)
 
-**Je n'ai pas de preuve que Wazuh ait vu ce scan.** Deux raisons rendent ce cas difficile : entre deux machines du même réseau, le trafic ne passe pas par pfSense, et les agents lisent des journaux, pas le trafic. Une sonde réseau comme Suricata serait l'outil adapté. À l'inverse, un scan venu de la DMZ traverse le pare-feu : il est bloqué et [signalé par Zabbix](detection-et-incidents.md#un-scan-venu-de-la-dmz).
+Les **agents Wazuh lisent des journaux, pas le trafic**, et entre deux machines du même réseau le trafic ne passe pas par le pare-feu : un scan interne reste donc invisible pour eux. C'était la principale limite du lab. Elle est levée par une **sonde réseau**.
+
+### La sonde réseau Suricata
+
+Suricata est installé **sur pfSense**, sur l'interface LAN, en **mode alerte seulement** : il observe le trafic et signale, sans jamais couper une connexion. Une **règle écrite pour le lab** repère un scan de ports interne — beaucoup de connexions vers des ports différents en quelques secondes — et Suricata envoie ses alertes à Wazuh (décodeur et règles dans [`configs/wazuh/`](../configs/wazuh/)).
+
+Le même scan qu'avant est maintenant **détecté** : Wazuh lève une alerte « scan réseau détecté », de **niveau 10**, avec l'adresse de la machine de test.
+
+![Wazuh : le scan de la machine de test est détecté, niveau 10](img/99-suricata-scan-detecte.jpg)
 
 ### Mots de passe SSH essayés en série
 
@@ -136,9 +146,30 @@ La configuration était acceptée, l'alerte se déclenchait, mais **rien n'étai
 
 La leçon : **une alerte qui se déclenche ne prouve pas que la protection agit**. Il faut vérifier la règle elle-même.
 
+### Relier deux attaques : scan puis force brute
+
+Un scan seul, ou quelques mots de passe ratés, peuvent être anodins. Les deux **coup sur coup, depuis la même machine**, le sont beaucoup moins. Une règle de corrélation réunit les deux : si une adresse qui a scanné le réseau tente ensuite une force brute SSH dans l'heure, Wazuh lève une alerte unique de **niveau 13**, « Attaque en 2 temps », reliée aux techniques MITRE T1046 et T1110. Cette alerte déclenche elle aussi le blocage.
+
+Le scénario complet a été rejoué le 29 décembre, depuis la machine de test :
+
+| Heure | Événement |
+|---|---|
+| 13:31:58 | Suricata voit le **scan** de la machine de test |
+| 13:33:43 | Wazuh lève l'alerte **« Attaque en 2 temps », niveau 13** |
+| 13:33:45 | L'adresse est **bloquée** (firewall-drop) |
+| 13:43:45 | Le blocage est **retiré automatiquement**, 10 minutes après |
+
+![Wazuh : scan puis force brute reliés en une alerte de niveau 13](img/100-wazuh-attaque-2-temps.jpg)
+
+![Wazuh : blocage de l'adresse, puis levée automatique 10 minutes après](img/101-wazuh-blocage-et-levee.jpg)
+
+Côté machine de test, pendant le blocage, plus aucune réponse du serveur Wazuh : les quatre paquets du `ping` sont perdus.
+
+![La machine de test ne joint plus le serveur : 100 % de perte](img/102-kali-bloquee-ping.jpg)
+
 ## 4. Limites
 
-- Le scan interne n'est pas démontré comme détecté : il manque une sonde réseau.
+- Suricata est en **mode alerte seulement** et n'écoute que l'interface LAN : il voit le scan, mais ne le coupe pas lui-même, et ne couvre pas la DMZ.
 - Le blocage protège **seulement la machine visée**. Il a été testé sur WAZUH01, pas sur SRV-DMZ01, et l'intrus peut encore joindre les autres machines du LAN.
 - La liste blanche ne contient pas encore ADMIN01 ni Zabbix.
 - Une alerte de niveau 15 (« Executable file dropped in folder commonly used by malware ») est apparue sur DC01 pendant les tests. Cause probable : l'ouverture de PowerShell, non confirmée.

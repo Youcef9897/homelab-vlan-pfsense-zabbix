@@ -69,8 +69,9 @@
 |---|---|---|---|---|
 | Agents Wazuh | Liste des agents dans la console | DC01 et SRV-DMZ01 actifs | 2 agents actifs | Réalisé |
 | Journaux de pfSense | `nc -zvw1 192.168.56.10 440-446` depuis SRV-DMZ01 | 7 blocages visibles dans Wazuh | 7 sur 7 | Réalisé |
-| Scan interne | `nmap 192.168.56.0/24` depuis la machine de test | Alerte Wazuh | Scan réussi, alerte non démontrée | Partiel |
+| Scan interne | `nmap 192.168.56.0/24` depuis la machine de test | Alerte Wazuh | Détecté par la sonde Suricata, règle 100202, niveau 10 | Réalisé |
 | Force brute SSH | Mots de passe faux en série sur WAZUH01 | Alerte de force brute | Règle 5712, niveau 10 | Réalisé |
+| Scan puis force brute (corrélation) | Scan, puis mots de passe SSH, même adresse | Une seule alerte de niveau 13 | Règle 100210, « Attaque en 2 temps », suivie du blocage | Réalisé |
 | Compte administrateur | `net user` puis `net group "Domain Admins"` sur DC01 | Alerte | Règle 60159, niveau 12 ; compte supprimé | Réalisé |
 | Antivirus coupé | `Set-MpPreference -DisableRealtimeMonitoring $true` sur DC01 | Alerte | Règle 62152, niveau 5 ; protection réactivée | Réalisé |
 | Blocage automatique | Force brute SSH, puis `iptables -L INPUT -n` | Adresse bloquée | Règle `DROP` posée à 13:03:09 | Réalisé |

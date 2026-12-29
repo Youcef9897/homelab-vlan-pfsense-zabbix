@@ -156,6 +156,14 @@
 
 **À retenir.** Une connexion qui semble figée ne prouve pas un blocage. La preuve, c'est la règle du pare-feu.
 
+## 29. Suricata refuse de s'installer (partie E)
+
+**Symptôme.** L'installation du paquet Suricata sur pfSense échoue à chaque fois, sur le téléchargement d'une dépendance (« Failed to fetch »). **Diagnostic.** Deux causes cumulées : pfSense n'avait plus de serveur DNS valide (aucun nom ne se résolvait), et son interface Internet, en pont sur le Wi-Fi, ne tenait pas un téléchargement de cette taille. **Solution.** Ajouter un DNS (`8.8.8.8`) et le préférer au DNS local ; le temps de l'installation, basculer l'interface Internet de pfSense en mode NAT, puis la remettre en pont une fois Suricata installé. **À retenir.** Avant d'accuser un paquet, vérifier que la machine résout les noms et sait vraiment télécharger.
+
+## 30. Les alertes de Suricata n'arrivaient pas dans Wazuh (partie E)
+
+**Symptôme.** Suricata détecte bien du trafic, mais rien n'apparaît dans Wazuh. **Diagnostic.** pfSense n'envoyait en syslog que les événements du pare-feu ; les alertes de Suricata n'étaient pas transmises. **Solution.** Passer l'envoi syslog de pfSense sur « Everything », puis écrire un décodeur et des règles pour lire le format des alertes de Suricata. **Deuxième point.** Les règles livrées avec Suricata visent surtout les attaques venues d'Internet : un scan interne passait sous leur radar. Une règle propre au lab, qui compte les connexions vers des ports différents, a été ajoutée pour le détecter. **À retenir.** Une sonde qui « voit » le trafic ne sert à rien tant que ses alertes ne remontent pas et qu'aucune règle ne correspond à ce qu'on cherche.
+
 ## Autres points des premières parties
 
 - **Ctrl+Alt+Suppr** est intercepté par le PC hôte : utiliser le menu VirtualBox Entrée > Clavier > Insérer Ctrl-Alt-Suppr.
