@@ -1,0 +1,30 @@
+<group name="suricata,ids,">
+  <rule id="100200" level="3">
+    <decoded_as>suricata-lab</decoded_as>
+    <description>Suricata : alerte IDS</description>
+  </rule>
+  <rule id="100201" level="7">
+    <if_sid>100200</if_sid>
+    <field name="priority">^1$|^2$</field>
+    <description>Suricata : alerte priorite elevee - $(description)</description>
+  </rule>
+  <rule id="100202" level="10">
+    <if_sid>100200</if_sid>
+    <match type="pcre2">ET SCAN|Nmap|[Pp]ortscan|Port Scan</match>
+    <description>Suricata : scan reseau detecte - $(description)</description>
+    <group>recon,attack,</group>
+    <mitre><id>T1046</id></mitre>
+  </rule>
+</group>
+
+<!-- Lien : force brute SSH par une adresse qui a scanne le reseau dans l'heure -->
+<group name="correlation_lab,">
+  <rule id="100210" level="13" timeframe="3600">
+    <if_sid>5712,5763</if_sid>
+    <if_matched_sid>100202</if_matched_sid>
+    <same_srcip />
+    <description>Attaque en 2 temps : scan du reseau puis force brute SSH depuis $(srcip)</description>
+    <mitre><id>T1046</id><id>T1110</id></mitre>
+    <group>authentication_failures,attack,</group>
+  </rule>
+</group>
