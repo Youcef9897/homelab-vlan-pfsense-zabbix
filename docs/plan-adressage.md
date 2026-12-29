@@ -34,7 +34,7 @@ Le switch est administrable sur 192.168.10.2 (interface Vlan10, passerelle 192.1
 | SRV-DMZ01 (Debian 13) | DMZ | 192.168.60.10/24 (fixe) | Réseau interne | Site web exposé |
 | Clients VPN | Tunnel | 10.8.0.0/24 | OpenVPN sur pfSense | Accès distant à Zabbix |
 | CLIENT01 (Windows 11) | LAN | DHCP (192.168.56.100 observé) | Réseau privé hôte (Host-Only) | Poste client membre du domaine |
-| PC hôte | Host-Only | 192.168.56.x | Réseau privé hôte (Host-Only) | Administration (interface web de pfSense sur http://192.168.56.254) |
+| PC hôte | Host-Only | 192.168.56.x | Réseau privé hôte (Host-Only) | Administration (interface web de pfSense sur https://192.168.56.254) |
 
 **Dans la version finale, le DHCP du LAN est fourni par DC01** : étendue **LAB-LAN**, plage **192.168.56.100 à 192.168.56.150**, passerelle 192.168.56.254, DNS 192.168.56.10, domaine `lab.internal`, bail de 2 heures. L'adresse 192.168.56.104 reste **réservée** à Zabbix, qui est depuis passé en adresse fixe : le serveur de supervision ne doit pas dépendre du DHCP qu'il surveille. Le serveur DHCP de pfSense et celui du réseau Host-Only de VirtualBox sont désactivés : un seul serveur DHCP est actif.
 

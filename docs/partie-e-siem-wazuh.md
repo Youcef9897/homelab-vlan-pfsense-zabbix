@@ -4,7 +4,7 @@
 
 > **En bref** : un SIEM rassemble les journaux de plusieurs machines et signale ce qui est suspect. Ici, **Wazuh** surveille le contrôleur de domaine, le serveur exposé et le pare-feu, et une sonde réseau **Suricata** observe le trafic. Une machine de test joue un **appareil non autorisé déjà présent dans le réseau** : les quatre comportements simulés ont déclenché une alerte, le **scan** et la **force brute** venus de la même adresse sont **reliés en une seule alerte**, et l'adresse est **bloquée automatiquement, en moins de deux secondes**.
 
-Toutes les simulations ont été faites **sur mes propres machines**, dans le réseau isolé du lab, les 26 et 28 décembre 2026.
+Toutes les simulations ont été faites **sur mes propres machines**, dans le réseau isolé du lab, les 26, 28 et 29 décembre 2026.
 
 | Sujet | Le risque | La protection | La preuve |
 |---|---|---|---|
