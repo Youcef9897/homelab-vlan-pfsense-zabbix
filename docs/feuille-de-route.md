@@ -20,7 +20,7 @@ Le projet suit un fil conducteur : **réseaux, puis systèmes, puis supervision,
 
 ## Étape 3 — L'exploitation
 
-- [x] Supervision de toutes les machines dans Zabbix
+- [x] Supervision de six machines dans Zabbix, avec un [tableau de bord](tests-et-supervision.md#le-tableau-de-bord)
 - [x] Sauvegardes planifiées et restaurations testées
 - [x] Mises à jour automatiques et contrôlées
 - [x] Scripts d'administration et rapport quotidien

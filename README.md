@@ -99,8 +99,8 @@ Tout tourne sur un seul PC, avec 8 machines virtuelles. C'est un projet personne
 ## Pour aller plus loin
 
 - [Détection et incidents](docs/detection-et-incidents.md) : les alertes, les fausses alertes triées, les incidents traités
-- [Problèmes résolus](docs/problemes-resolus.md) : 30 problèmes rencontrés, avec le diagnostic
-- [Tests](docs/tests-et-supervision.md) : chaque test, le résultat attendu et le résultat obtenu
+- [Problèmes résolus](docs/problemes-resolus.md) : 31 problèmes rencontrés, avec le diagnostic
+- [Tests et supervision](docs/tests-et-supervision.md) : chaque test et son résultat, le [tableau de bord Zabbix](docs/tests-et-supervision.md#le-tableau-de-bord)
 - [Règles pfSense](docs/regles-pfsense.md) · [Adressage](docs/plan-adressage.md) · [Étapes](docs/feuille-de-route.md)
 - Rapports PDF : [parties A à C](rapport/rapport-homelab-final.pdf) (42 pages) et [partie E, Wazuh](rapport/rapport-detection-wazuh.pdf) (15 pages)
 

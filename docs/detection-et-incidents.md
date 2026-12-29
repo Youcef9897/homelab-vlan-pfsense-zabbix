@@ -86,6 +86,8 @@ Une alerte qui se trompe souvent finit par être ignorée. Trois réglages ont �
 | Alertes qui ne se fermaient jamais | La condition n'était recalculée qu'à l'arrivée d'un nouvel événement | Condition de retour à la normale après une période sans événement |
 | « Serveur DHCP arrêté » sur pfSense, en permanence | Le DHCP est fourni par DC01, pas par pfSense | Contrôle désactivé pour pfSense, avec la raison notée |
 
+**Une alerte peut aussi arriver en retard.** Le 30 décembre à 00:18, Zabbix signale un ajout au groupe Domain Admins. L'événement date en fait du 28 décembre à 10:51 : c'est le test de la [partie E](partie-e-siem-wazuh.md#création-dun-compte-administrateur). DC01 n'était plus relié à Zabbix à ce moment-là, et ses journaux ont été lus à la reconnexion. Avant de réagir, comparer l'heure de l'événement et l'heure de réception.
+
 ## Incidents simulés
 
 Chaque exercice a donné lieu à une fiche : détection, chronologie, impact, actions, cause, leçon.
